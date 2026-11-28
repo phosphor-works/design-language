@@ -71,6 +71,34 @@ Story {
     }
 
     Variant {
+        name: "A value that is not the default, with its reset"
+
+        SettingGroup {
+            width: 560
+
+            SettingRow {
+                text: "Gap between windows"
+                modified: true
+
+                Slider {
+                    from: 0
+                    to: 24
+                    value: 16
+                }
+            }
+
+            SettingRow {
+                text: "Smart gaps"
+                enabled: false
+
+                Switch {
+                    Accessible.name: "Smart gaps"
+                }
+            }
+        }
+    }
+
+    Variant {
         name: "A long name gives way to its control"
 
         SettingGroup {
