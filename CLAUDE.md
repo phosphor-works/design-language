@@ -163,6 +163,7 @@ reviewer does not build and does not edit.
 | Stories | `storybook/stories/NN-Group/Name.qml`. The directory is the group and the file is the story |
 | Shell surfaces | `storybook/qml/Phosphor/Storybook/Shell/`: each panel, dialog and screen of the shell, made from `Phosphor.Design` with sample data. They are reference designs. The shell libraries make the real surfaces. `storybook/stories/03-Shell/` shows each state, and the Desktop story puts the panels on one bar |
 | App windows | `storybook/qml/Phosphor/Storybook/Apps/`: the settings app and the terminal as reference designs in `WindowFrame`. `storybook/stories/04-Apps/` shows them. The settings window changes the real theme of the storybook |
+| Settings mockups | `PlasmaZonesSettings.qml` and the `Pz*Page.qml` files in the same directory: a mockup of the PlasmaZones settings window. It has the navigation tree of phosphor-works/workspace#96 and one page for each kind of page. `storybook/stories/05-Settings/` shows it. The values are fixed |
 | Sample pictures | `storybook/assets/`: small covers that a script drew from the brand colors |
 | Stories of shipped components | `storybook/stories-phosphor/`. Only the `dev` preset and the `local` preset build them |
 | Tests | `storybook/tests/render_stories.py` renders each story. `CMakeLists.txt` and `storybook/CMakeLists.txt` register the tests |
