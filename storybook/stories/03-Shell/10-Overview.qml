@@ -64,4 +64,24 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "The actions of a mode are next to the mode. Snapping has two."
+
+        PanelFrame {
+            OverviewPanel {
+                mode: "snapping"
+            }
+        }
+    }
+
+    Variant {
+        name: "Placement is off: the workspace has no action"
+
+        PanelFrame {
+            OverviewPanel {
+                mode: "off"
+            }
+        }
+    }
 }

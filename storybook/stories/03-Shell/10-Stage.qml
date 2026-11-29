@@ -41,4 +41,21 @@ Story {
             mode: "snapping"
         }
     }
+
+    Variant {
+        name: "A window over the picture of a workspace goes to that workspace"
+
+        Stage {
+            moveTo: 1
+        }
+    }
+
+    Variant {
+        name: "Snapping: a window over a zone goes to that zone"
+
+        Stage {
+            mode: "snapping"
+            zoneAt: 1
+        }
+    }
 }
