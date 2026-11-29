@@ -28,4 +28,20 @@ Story {
             query: "zed"
         }
     }
+
+    Variant {
+        name: "The shortcuts load"
+
+        ShortcutsSheet {
+            status: "loading"
+        }
+    }
+
+    Variant {
+        name: "The list did not load"
+
+        ShortcutsSheet {
+            status: "unavailable"
+        }
+    }
 }

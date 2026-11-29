@@ -261,4 +261,37 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "The menu of an app loads"
+
+        PanelFrame {
+            TrayPanel {
+                open: "Syncthing"
+                menuState: "loading"
+            }
+        }
+    }
+
+    Variant {
+        name: "The app did not send its menu"
+
+        PanelFrame {
+            TrayPanel {
+                open: "Syncthing"
+                menuState: "failed"
+            }
+        }
+    }
+
+    Variant {
+        name: "An app with no action: only the switch for the bar"
+
+        PanelFrame {
+            TrayPanel {
+                open: "Syncthing"
+                menuState: "empty"
+            }
+        }
+    }
 }

@@ -14,6 +14,8 @@ Surface {
 
     property string mode: "tiling"
     property alias query: field.text
+    // "loading" while the shortcuts arrive, "unavailable" when the engine does not answer
+    property string status
     property var modes: [
         {
             "id": "tiling",
@@ -113,8 +115,30 @@ Surface {
                 }
             }
 
+            Item {
+                width: parent.width
+                height: Metrics.rowHeight
+                visible: root.status === "loading"
+
+                Spinner {
+                    anchors.centerIn: parent
+                    size: Metrics.iconLarge
+                }
+            }
+
+            InlineMessage {
+                width: parent.width
+                visible: root.status === "unavailable"
+                kind: "error"
+                text: "The list of shortcuts did not load."
+
+                Button {
+                    text: "Try again"
+                }
+            }
+
             Repeater {
-                model: root._shown
+                model: root.status === "" ? root._shown : []
 
                 Column {
                     id: group
@@ -167,7 +191,7 @@ Surface {
             Item {
                 width: parent.width
                 height: Metrics.rowHeight
-                visible: root._shown.length === 0
+                visible: root._shown.length === 0 && root.status === ""
 
                 Icon {
                     anchors.centerIn: parent

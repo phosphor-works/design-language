@@ -22,6 +22,9 @@ Column {
     property color tone: Theme.purple
     property url art: Qt.resolvedUrl("../../../../assets/cover-awake.jpg")
     property string visualizer: "bars" // bars, ribbon, halo, or off
+    // The apps that play. With more than one, the user selects the app that the panel shows.
+    property var players: []
+    property string player
     property var levels: [] // the spectrum of the audio. When it is empty, the visualizer makes a signal
 
     signal toggled
@@ -30,6 +33,17 @@ Column {
     padding: Metrics.pad
     topPadding: Metrics.space8
     spacing: Metrics.gapLoose
+
+    Segmented {
+        visible: root.players.length > 1
+        label: "Player"
+        options: root.players.map(name => ({
+                    "value": name,
+                    "text": name
+                }))
+        value: root.player
+        onPicked: value => root.player = value
+    }
 
     Row {
         width: root.width - 2 * Metrics.pad

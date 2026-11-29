@@ -62,7 +62,7 @@ BarChip {
                     width: parent.width
                     height: Math.max(2, parent.height * parent.modelData.level)
                     radius: 2
-                    color: Theme[parent.modelData.tone] ?? Theme.accent
+                    color: parent.modelData.alert === true ? Theme.danger : Theme.accent
 
                     Behavior on height {
                         TrailSpring {}
@@ -78,6 +78,6 @@ BarChip {
         height: 16
         visible: root.style === "traces" && root.stats.length > 0
         values: root.stats.length > 0 ? root.stats[0].history : []
-        color: root.stats.length > 0 ? (Theme[root.stats[0].tone] ?? Theme.accent) : Theme.accent
+        color: root.stats.length > 0 && root.stats[0].alert === true ? Theme.danger : Theme.accent
     }
 }

@@ -15,6 +15,12 @@ Column {
     id: root
 
     property string open // the resource whose details show
+    // The resources that the computer does not have, by their id. A resource with no reading has
+    // no row.
+    property var without: []
+    // Other values for a resource, by its id. `alert` gives the resource the danger color.
+    property var patch: ({})
+    readonly property var _stats: stats.filter(stat => !without.includes(stat.id)).map(stat => Object.assign({}, stat, patch[stat.id] ?? {}))
     property var stats: [
         {
             "id": "cpu",
@@ -75,13 +81,15 @@ Column {
     topPadding: Metrics.space6
 
     Repeater {
-        model: root.stats
+        model: root._stats
 
         Column {
             id: stat
 
             required property var modelData
-            readonly property color tone: Theme[modelData.tone] ?? Theme.accent
+            // Color shows a state. A resource has the accent, and a resource that needs the user
+            // has the danger color.
+            readonly property color tone: modelData.alert === true ? Theme.danger : Theme.accent
             readonly property bool isOpen: modelData.id === root.open
 
             width: root._inner

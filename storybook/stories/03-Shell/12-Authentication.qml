@@ -84,4 +84,39 @@ Story {
             onRetried: phase = "prompt"
         }
     }
+
+    Variant {
+        name: "The dialog starts: the field waits for the service"
+
+        AuthDialog {
+            phase: "starting"
+        }
+    }
+
+    Variant {
+        name: "Caps Lock is on"
+
+        AuthDialog {
+            capsLock: true
+        }
+    }
+
+    Variant {
+        name: "The password was wrong too many times"
+
+        AuthDialog {
+            phase: "failed"
+        }
+    }
+
+    Variant {
+        name: "A request from the system, with no app"
+
+        AuthDialog {
+            app: "System"
+            appIcon: "shield"
+            action: "Install an update"
+            target: ""
+        }
+    }
 }
