@@ -4,6 +4,7 @@
 module Phosphor.Storybook.Shell
 singleton SamplePlacement 1.0 SamplePlacement.qml
 AuthDialog 1.0 AuthDialog.qml
+BarStrip 1.0 BarStrip.qml
 CalendarPanel 1.0 CalendarPanel.qml
 InboxPanel 1.0 InboxPanel.qml
 LauncherPanel 1.0 LauncherPanel.qml
