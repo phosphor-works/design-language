@@ -42,6 +42,7 @@ Story {
                     from: 50
                     to: 66
                     value: 58
+                    suffix: "%"
                 }
             }
             SettingRow {
@@ -84,6 +85,7 @@ Story {
                     from: 0
                     to: 24
                     value: 16
+                    suffix: "px"
                 }
             }
 

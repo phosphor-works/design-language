@@ -1,0 +1,400 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+import QtQuick
+import QtQuick.Controls
+import Phosphor.Design
+
+// The decoration of one kind of surface. The left column has the layers, in the order in which
+// the app draws them. An open layer shows its preset and its parameters. The parameters are in
+// groups, and the tabs select one group. The right column has the preview, which stays in view
+// while the user changes a parameter.
+Item {
+    id: root
+
+    property string variant
+    property string tab
+
+    // "params" shows an open layer. "closed" shows only the list of layers. "empty" has no layer.
+    readonly property bool open: variant !== "closed" && variant !== "empty"
+    readonly property bool pointer: tab === "Pointer"
+    readonly property string group: variant === "colors" ? "Colors" : "Shape"
+    readonly property var layers: variant === "empty" ? [] : [
+        {
+            "text": "Border",
+            "on": true
+        },
+        {
+            "text": "Glow",
+            "on": true
+        },
+        {
+            "text": "Soft shadow",
+            "on": false
+        }
+    ]
+
+    // One parameter. The lock keeps the value when the user makes the values random.
+    component ParamRow: SettingRow {
+        id: row
+
+        property bool locked: false
+        default property alias field: fieldSlot.data
+
+        Row {
+            spacing: Metrics.space8
+
+            Item {
+                id: fieldSlot
+
+                anchors.verticalCenter: parent.verticalCenter
+                width: childrenRect.width
+                height: childrenRect.height
+            }
+
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                iconName: "lock"
+                checkable: true
+                checked: row.locked
+                color: checked ? Theme.accent : Theme.muted
+                opacity: checked || hovered ? 1 : 0.45
+                text: "Lock " + row.text
+            }
+        }
+    }
+
+    Column {
+        id: left
+
+        width: 430
+        spacing: Metrics.space12
+
+        SettingGroup {
+            width: parent.width
+            visible: root.layers.length > 0
+
+            Repeater {
+                model: root.layers
+
+                ExpandRow {
+                    id: layer
+
+                    required property int index
+                    required property var modelData
+
+                    text: modelData.text
+                    expanded: index === 1 && root.open
+
+                    trailing: Row {
+                        spacing: Metrics.space8
+
+                        Switch {
+                            anchors.verticalCenter: parent.verticalCenter
+                            checked: layer.modelData.on
+                            Accessible.name: layer.modelData.text
+                        }
+
+                        IconButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "close"
+                            text: "Remove " + layer.modelData.text
+                        }
+
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "grip"
+                            size: Metrics.iconSmall
+                            color: Theme.muted
+                        }
+                    }
+
+                    SettingRow {
+                        text: "Preset"
+                        modified: root.variant === "changed"
+
+                        Row {
+                            spacing: Metrics.space8
+
+                            ComboBox {
+                                width: 150
+                                model: ["No preset", "Soft halo", "Neon"]
+                                currentIndex: 2
+                                Accessible.name: "Preset"
+                            }
+
+                            IconButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                iconName: "plus"
+                                text: "Save as a new preset"
+                            }
+                        }
+                    }
+
+                    Item {
+                        width: parent.width
+                        height: Metrics.rowHeight
+
+                        Rectangle {
+                            width: parent.width
+                            height: Metrics.lineWidth
+                            color: Theme.line
+                        }
+
+                        Segmented {
+                            anchors.verticalCenter: parent.verticalCenter
+                            label: "Group of parameters"
+                            options: [
+                                {
+                                    "value": "Shape",
+                                    "text": "Shape"
+                                },
+                                {
+                                    "value": "Colors",
+                                    "text": "Colors"
+                                },
+                                {
+                                    "value": "Motion",
+                                    "text": "Motion"
+                                }
+                            ]
+                            value: root.group
+                        }
+
+                        Row {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Metrics.space4
+
+                            IconButton {
+                                iconName: "sync"
+                                text: "Make the values random"
+                            }
+
+                            IconButton {
+                                iconName: "restart"
+                                text: "Reset the parameters"
+                            }
+                        }
+                    }
+
+                    ParamRow {
+                        visible: root.group === "Shape"
+                        text: "Width"
+
+                        Slider {
+                            implicitWidth: 200
+                            from: 0
+                            to: 48
+                            value: 18
+                            suffix: "px"
+                            Accessible.name: "Width"
+                        }
+                    }
+
+                    ParamRow {
+                        visible: root.group === "Shape"
+                        text: "Softness"
+                        locked: true
+
+                        Slider {
+                            implicitWidth: 200
+                            from: 0
+                            to: 1
+                            stepSize: 0.01
+                            value: 0.62
+                            decimals: 2
+                            Accessible.name: "Softness"
+                        }
+                    }
+
+                    ParamRow {
+                        visible: root.group === "Shape"
+                        text: "Rings"
+
+                        SpinBox {
+                            from: 1
+                            to: 8
+                            value: 3
+                            Accessible.name: "Rings"
+                        }
+                    }
+
+                    ParamRow {
+                        visible: root.group === "Shape"
+                        text: "Inside the window"
+
+                        Switch {
+                            Accessible.name: "Inside the window"
+                        }
+                    }
+
+                    ParamRow {
+                        visible: root.group === "Colors"
+                        text: "Color"
+
+                        ColorButton {
+                            color: Theme.cyan
+                        }
+                    }
+
+                    ParamRow {
+                        visible: root.group === "Colors"
+                        text: "Second color"
+                        locked: true
+
+                        ColorButton {
+                            color: Theme.purple
+                        }
+                    }
+
+                    ParamRow {
+                        visible: root.group === "Colors"
+                        text: "Use the accent color"
+
+                        Switch {
+                            Accessible.name: "Use the accent color"
+                        }
+                    }
+
+                    ParamRow {
+                        visible: root.group === "Colors"
+                        text: "Blend"
+
+                        ComboBox {
+                            width: 150
+                            model: ["Add", "Screen", "Normal"]
+                            Accessible.name: "Blend"
+                        }
+                    }
+                }
+            }
+        }
+
+        EmptyState {
+            width: parent.width
+            visible: root.layers.length === 0
+            iconName: "drop"
+            text: "This surface has no decoration"
+        }
+
+        Button {
+            text: "Add a layer"
+            icon.name: "plus"
+        }
+    }
+
+    Column {
+        anchors.left: left.right
+        anchors.leftMargin: Metrics.space20
+        anchors.right: parent.right
+        spacing: Metrics.space12
+
+        Segmented {
+            visible: !root.pointer
+            label: "Windows"
+            options: [
+                {
+                    "value": "all",
+                    "text": "All"
+                },
+                {
+                    "value": "tiled",
+                    "text": "Tiled"
+                },
+                {
+                    "value": "snapped",
+                    "text": "Snapped"
+                },
+                {
+                    "value": "floating",
+                    "text": "Floating"
+                }
+            ]
+            value: "all"
+        }
+
+        // The preview. The app draws the real layers on a window that is an example.
+        Rectangle {
+            id: preview
+
+            width: parent.width
+            height: Math.round(width * 0.6)
+            radius: Metrics.radiusCard
+            clip: true
+
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+
+                GradientStop {
+                    position: 0
+                    color: Theme.tint(Theme.purple, 0.55)
+                }
+
+                GradientStop {
+                    position: 1
+                    color: Theme.tint(Theme.cyan, 0.35)
+                }
+            }
+
+            // The rings of the glow, from the largest to the smallest.
+            Repeater {
+                model: root.layers.length > 0 ? 3 : 0
+
+                Rectangle {
+                    required property int index
+
+                    anchors.centerIn: sample
+                    width: sample.width + (3 - index) * 12
+                    height: sample.height + (3 - index) * 12
+                    radius: sample.radius + (3 - index) * 6
+                    color: Theme.tint(root.variant === "colors" ? Theme.cyan : Theme.accent, 0.1 + index * 0.08)
+                }
+            }
+
+            Rectangle {
+                id: sample
+
+                anchors.centerIn: parent
+                width: parent.width * 0.56
+                height: parent.height * 0.56
+                radius: Metrics.radiusControl
+                color: Theme.surface
+                border.width: root.layers.length > 0 ? 2 : 0
+                border.color: root.variant === "colors" ? Theme.cyan : Theme.accent
+
+                Column {
+                    x: Metrics.space12
+                    y: Metrics.space12
+                    spacing: Metrics.space6
+
+                    Repeater {
+                        model: [0.5, 0.8, 0.65]
+
+                        Rectangle {
+                            required property real modelData
+
+                            width: (sample.width - 2 * Metrics.space12) * modelData
+                            height: Metrics.space6
+                            radius: height / 2
+                            color: Theme.track
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingGroup {
+            width: parent.width
+
+            SettingRow {
+                text: "Window with the focus"
+
+                Switch {
+                    checked: true
+                    Accessible.name: "Window with the focus"
+                }
+            }
+        }
+    }
+}

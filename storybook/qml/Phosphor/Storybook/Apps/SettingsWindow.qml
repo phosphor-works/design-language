@@ -464,6 +464,7 @@ WindowFrame {
                         from: 0
                         to: 24
                         stepSize: 2
+                        suffix: "px"
                         value: root.draft.corners
                         onMoved: root.set("corners", value)
                     }
@@ -476,6 +477,7 @@ WindowFrame {
                         from: 0
                         to: 24
                         stepSize: 2
+                        suffix: "px"
                         value: root.draft.spread
                         onMoved: root.set("spread", value)
                     }
@@ -788,6 +790,7 @@ WindowFrame {
                         from: 0
                         to: 24
                         stepSize: 2
+                        suffix: "px"
                         value: 8
                     }
                 }
@@ -799,6 +802,7 @@ WindowFrame {
                         from: 0
                         to: 24
                         stepSize: 2
+                        suffix: "px"
                         value: 12
                     }
                 }

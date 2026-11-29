@@ -21,6 +21,9 @@ WindowFrame {
     // The state that a page shows: "", or a name that the page knows, for example "empty".
     property string variant
     property bool dirty: false
+    // The dialog on top of the page: "curve", or no text for no dialog. `dialogVariant` goes to it.
+    property string dialog
+    property string dialogVariant
 
     readonly property var nav: [
         {
@@ -342,11 +345,13 @@ WindowFrame {
             width: pageArea.width - 2 * Metrics.pageMargin
             height: pageArea.height - y
             source: ({
-                    "screens": "PzScreensPage.qml",
+                    "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : "PzScreensPage.qml",
+                    "tiling-general": "PzTilingPage.qml",
                     "profiles": "PzProfilesPage.qml",
                     "snapping-general": "PzFormPage.qml",
                     "snapping-layouts": "PzGalleryPage.qml",
                     "animations-transitions": "PzCardListPage.qml",
+                    "surfaces": "PzSurfacesPage.qml",
                     "shortcuts": "PzShortcutsPage.qml",
                     "priority": "PzPriorityPage.qml",
                     "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
@@ -401,6 +406,24 @@ WindowFrame {
                 highlighted: true
                 text: "Apply"
                 onClicked: root.dirty = false
+            }
+        }
+    }
+
+    // A dialog covers the window with the shade and is in the center.
+    Rectangle {
+        anchors.fill: parent
+        visible: root.dialog !== ""
+        color: Theme.shade
+
+        Loader {
+            anchors.centerIn: parent
+            source: ({
+                    "curve": "PzCurveDialog.qml"
+                })[root.dialog] ?? ""
+            onLoaded: {
+                if (root.dialogVariant !== "")
+                    item.variant = Qt.binding(() => root.dialogVariant);
             }
         }
     }

@@ -67,7 +67,10 @@ Story {
 
         PhosphorSlider {
             width: 220
-            value: 0.6
+            from: 0
+            to: 100
+            value: 60
+            suffix: "%"
         }
     }
 
@@ -76,7 +79,10 @@ Story {
 
         Slider {
             width: 220
-            value: 0.6
+            from: 0
+            to: 100
+            value: 60
+            suffix: "%"
         }
     }
 

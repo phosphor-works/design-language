@@ -108,6 +108,7 @@ Column {
         width: root.width - 2 * Metrics.pad
         visible: root.hasMedia
         value: root.position
+        valueVisible: false
         onMoved: root.position = value
 
         Accessible.name: "Position"
