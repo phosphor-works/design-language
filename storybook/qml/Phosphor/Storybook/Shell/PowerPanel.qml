@@ -6,11 +6,15 @@ import QtQuick.Controls
 import Phosphor.Design
 
 // The session actions. An action that stops work asks one time: its row opens and shows one
-// button. The panel shows no question and no warning sentence.
+// button. The panel shows no question, no warning sentence and no time that counts down.
+//
+// An action that the computer cannot do has no row. `without` takes actions away by their name:
+// the lock screen has no Lock and no Log out.
 Column {
     id: root
 
     property string asking // the action that waits for a second press
+    property var without: []
     property var actions: [
         {
             "icon": "lock",
@@ -20,6 +24,11 @@ Column {
         {
             "icon": "sleep",
             "name": "Sleep",
+            "confirm": false
+        },
+        {
+            "icon": "moon",
+            "name": "Hibernate",
             "confirm": false
         },
         {
@@ -46,7 +55,7 @@ Column {
     topPadding: Metrics.space6
 
     Repeater {
-        model: root.actions
+        model: root.actions.filter(action => !root.without.includes(action.name))
 
         ListRow {
             id: action

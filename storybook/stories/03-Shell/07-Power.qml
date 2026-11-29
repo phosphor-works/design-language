@@ -54,4 +54,60 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "A computer that cannot hibernate has no row for it"
+
+        PanelFrame {
+            PowerPanel {
+                without: ["Hibernate"]
+            }
+        }
+    }
+
+    Variant {
+        name: "The microphone key"
+
+        Column {
+            spacing: Metrics.gapLoose
+
+            PanelFrame {
+                OsdPanel {
+                    icon: "microphone"
+                    text: "Microphone"
+                    on: false
+                }
+            }
+
+            PanelFrame {
+                OsdPanel {
+                    icon: "microphone"
+                    text: "Microphone"
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "Caps Lock"
+
+        Column {
+            spacing: Metrics.gapLoose
+
+            PanelFrame {
+                OsdPanel {
+                    icon: "capsLock"
+                    text: "Caps Lock"
+                }
+            }
+
+            PanelFrame {
+                OsdPanel {
+                    icon: "capsLock"
+                    text: "Caps Lock"
+                    on: false
+                }
+            }
+        }
+    }
 }

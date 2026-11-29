@@ -20,7 +20,9 @@ Item {
 
     property date now: new Date()
     property string user: "maya"
-    property string phase: "idle" // idle, checking, error
+    property string phase: "idle" // idle, checking, error, open
+    // The power menu is open. It has no Lock and no Log out.
+    property bool power: false
     property string layout: "centered" // centered, split
     property int notifications: 3
     // The senders to show: { icon, tone, title }. Empty shows only the number.
@@ -165,7 +167,7 @@ Item {
                 width: 260
                 placeholderText: "Password for " + root.user
                 echoMode: TextInput.Password
-                enabled: root.phase !== "checking"
+                enabled: root.phase !== "checking" && root.phase !== "open"
                 rightPadding: Metrics.space12 + Metrics.iconSize + Metrics.space8
                 onAccepted: root.accepted(text)
 
@@ -193,7 +195,16 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "capsLock"
                     color: Theme.warning
-                    visible: root.capsLock && root.phase !== "checking"
+                    visible: root.capsLock && root.phase !== "checking" && root.phase !== "open"
+                }
+                // The password is correct. The mark shows for the time that the screen opens.
+                Icon {
+                    anchors.right: parent.right
+                    anchors.rightMargin: Metrics.space12
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "check"
+                    color: Theme.success
+                    visible: root.phase === "open"
                 }
                 Spinner {
                     anchors.right: parent.right
@@ -331,9 +342,24 @@ Item {
         }
 
         IconButton {
+            id: powerButton
+
             anchors.verticalCenter: parent.verticalCenter
             iconName: "power"
             text: "Power"
+        }
+    }
+
+    // The power menu opens from its button, as each panel of the shell.
+    PanelFrame {
+        anchors.right: parent.right
+        anchors.rightMargin: Metrics.pageMargin
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Metrics.pageMargin + Metrics.controlHeight + Metrics.space8
+        visible: root.power
+
+        PowerPanel {
+            without: ["Lock", "Log out"]
         }
     }
 }
