@@ -53,74 +53,27 @@ Column {
         radius: Metrics.radiusCard
         color: Theme.card
 
-        Item {
-            id: map
-
+        ScreenMap {
             anchors.fill: parent
             anchors.margins: Metrics.space20
-
-            Repeater {
-                model: root.screens
-
-                Rectangle {
-                    id: screen
-
-                    required property var modelData
-                    readonly property bool on: modelData.name === root.selected
-
-                    x: modelData.x * map.width
-                    y: modelData.y * map.height
-                    width: modelData.w * map.width
-                    height: modelData.h * map.height
-                    radius: Metrics.radiusControl
-                    color: Theme.desktop
-                    border.width: on ? 1.5 : Metrics.lineWidth
-                    border.color: on ? Theme.accent : Theme.line
-
-                    Accessible.role: Accessible.Button
-                    Accessible.name: modelData.name
-
-                    TapHandler {
-                        onTapped: root.selected = screen.modelData.name
-                    }
-
-                    LayoutPreview {
-                        anchors.fill: parent
-                        anchors.margins: Metrics.space8
-                        anchors.bottomMargin: Metrics.space8 + Metrics.lineLabel + Metrics.space4
-                        windowColor: Theme.field
-                        windows: screen.modelData.windows.map(w => ({
+            label: "Screens"
+            current: root.selected
+            onPicked: name => root.selected = name
+            // The data of this page has parts of the map. The map takes the real geometry.
+            screens: root.screens.map(screen => ({
+                        "name": screen.name,
+                        "caption": screen.mode,
+                        "x": screen.x * 3200,
+                        "y": screen.y * 1000,
+                        "width": screen.w * 3200,
+                        "height": screen.h * 1000,
+                        "windows": screen.windows.map(w => ({
                                     "x": w[0],
                                     "y": w[1],
                                     "w": w[2],
                                     "h": w[3]
                                 }))
-                    }
-
-                    Text {
-                        x: Metrics.space8
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: Metrics.space6
-                        text: screen.modelData.name
-                        color: screen.on ? Theme.text : Theme.muted
-                        font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textCaption
-                        font.weight: Metrics.weightBody
-                    }
-
-                    Text {
-                        anchors.right: parent.right
-                        anchors.rightMargin: Metrics.space8
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: Metrics.space6
-                        text: screen.modelData.mode
-                        color: Theme.muted
-                        font.family: Metrics.fontUi
-                        font.pixelSize: Metrics.textCaption
-                        font.weight: Metrics.weightBody
-                    }
-                }
-            }
+                    }))
         }
     }
 
