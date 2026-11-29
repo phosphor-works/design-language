@@ -32,9 +32,9 @@ include_guard(GLOBAL)
 
 set(PHOSPHOR_DESIGN_DEPS phosphor-components phosphor-libs phosphor-shell-libs)
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "93b1443fe311aaa6185380370d6c1d97558f65a6")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "https://github.com/phosphor-works/phosphor-components/archive/93b1443fe311aaa6185380370d6c1d97558f65a6.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "f8346f28309d2d6a89ed729d79656891d3f4576ebef51ce8777b7506e30569c5")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "f2b98f262255d5326f5d37ffce696dea72f92fdb")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "https://github.com/phosphor-works/phosphor-components/archive/f2b98f262255d5326f5d37ffce696dea72f92fdb.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "b5bb69a0493a8f3c773ead211467f019c6968946942572eafc63588e7c925ee7")
 
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "6d99ac0393ceb544ffc574bc7c5e7e86b848b336")
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/6d99ac0393ceb544ffc574bc7c5e7e86b848b336.tar.gz")
