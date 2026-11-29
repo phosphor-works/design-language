@@ -5,15 +5,39 @@ import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
 
-// The quick settings, with the pages for Wi-Fi, Bluetooth and sound.
+// The quick settings, with the pages for Wi-Fi, Bluetooth, sound, night light and power.
 //
 // A detail page is a page of the same panel. It comes in from the right, and the panel changes size
 // to fit it. A page has one header with its name and its main control. It has no line above the
 // name and no sentence that explains the page.
+//
+// A tile with no page is a switch: dark mode and airplane mode have nothing to select. The settings
+// of the shell are in Facet, so the panel has one button that opens them.
+//
+// `wifiState`, `bluetoothState` and `soundState` show a page when something is wrong. A problem is
+// one message in the row of the item, with the one action that solves it.
 Item {
     id: root
 
-    property string page: "main" // main, wifi, bluetooth, sound
+    property string page: "main" // main, wifi, bluetooth, sound, night, power
+
+    // "wrong" password, "failed" to join, "signin" page, "limited" with no internet, "hidden"
+    // network, "details", "searching", "none" found, "blocked" by a switch of the computer
+    property string wifiState
+    // "unavailable", "pin" that the user types, "failed" to connect, "forget", "searching", "none"
+    property string bluetoothState
+    // "none" for no device, "unavailable" for no sound service
+    property string soundState
+
+    property bool darkMode: true
+    property bool airplane: false
+    // The track that plays. No text shows no card.
+    property string track
+    property real battery: 0.82
+    property bool charging: false
+    property string powerMode: "balanced" // saver, balanced, performance
+    property bool nightOn: true
+    property string nightSchedule: "sun" // sun, hours, always
 
     property bool wifiOn: true
     property string network: "Home network"
@@ -83,7 +107,8 @@ Item {
     property alias nightLight: nightTile.checked
 
     readonly property real _inner: width - 2 * Metrics.pad
-    readonly property Item _current: page === "wifi" ? wifiPage : page === "bluetooth" ? bluetoothPage : page === "sound" ? soundPage : mainPage
+    readonly property Item _current: page === "wifi" ? wifiPage : page === "bluetooth" ? bluetoothPage : page === "sound" ? soundPage : page === "night" ? nightPage : page === "power" ? powerPage : mainPage
+    readonly property bool _bluetooth: bluetoothState !== "unavailable"
 
     width: 400
     implicitHeight: _current.implicitHeight
@@ -94,6 +119,40 @@ Item {
         padding: Metrics.pad
         topPadding: Metrics.space8
         spacing: Metrics.gap
+    }
+
+    // A problem of one item: what is true, and the one action that solves it.
+    component Problem: Row {
+        property string text
+        property string action
+        property bool shown: true
+
+        signal done
+
+        x: Metrics.padRow
+        height: shown ? implicitHeight + Metrics.space8 : 0
+        visible: shown
+        spacing: Metrics.space12
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, root._inner - 2 * Metrics.padRow - (fix.visible ? fix.width + parent.spacing : 0))
+            text: parent.text
+            wrapMode: Text.Wrap
+            color: Theme.muted
+            font.family: Metrics.fontUi
+            font.pixelSize: Metrics.textLabel
+            font.weight: Metrics.weightBody
+        }
+
+        Button {
+            id: fix
+
+            anchors.verticalCenter: parent.verticalCenter
+            visible: parent.action !== ""
+            text: parent.action
+            onClicked: parent.done()
+        }
     }
 
     // The content of a page when its radio or its list is off.
@@ -135,8 +194,11 @@ Item {
             Tile {
                 width: (root._inner - Metrics.gap) / 2
                 icon: "bluetooth"
-                text: root.bluetoothOn ? root.devices[0].name : "Bluetooth"
-                checked: root.bluetoothOn
+                text: root.bluetoothOn && root._bluetooth ? root.devices[0].name : "Bluetooth"
+                checked: root.bluetoothOn && root._bluetooth
+                // A computer with no Bluetooth keeps the tile, so the grid does not change.
+                enabled: root._bluetooth
+                opacity: enabled ? 1 : Theme.disabled
                 hasMore: true
                 moreLabel: "Devices"
                 onToggled: root.bluetoothOn = !root.bluetoothOn
@@ -156,7 +218,73 @@ Item {
                 width: (root._inner - Metrics.gap) / 2
                 icon: "bulb"
                 text: "Night light"
-                onToggled: checked = !checked
+                checked: root.nightOn
+                hasMore: true
+                moreLabel: "Night light"
+                onToggled: root.nightOn = !root.nightOn
+                onMoreClicked: root.page = "night"
+            }
+            Tile {
+                width: (root._inner - Metrics.gap) / 2
+                icon: "moon"
+                text: "Dark mode"
+                checked: root.darkMode
+                onToggled: root.darkMode = !root.darkMode
+            }
+            Tile {
+                width: (root._inner - Metrics.gap) / 2
+                icon: "send"
+                text: "Airplane mode"
+                checked: root.airplane
+                onToggled: root.airplane = !root.airplane
+            }
+        }
+
+        // The track that plays, with its two controls. The media panel has the rest.
+        Rectangle {
+            width: root._inner
+            height: 56
+            visible: root.track !== ""
+            radius: Metrics.radiusCard
+            color: Theme.field
+
+            Artwork {
+                id: cover
+
+                x: Metrics.space8
+                anchors.verticalCenter: parent.verticalCenter
+                size: 40
+            }
+
+            Text {
+                anchors.left: cover.right
+                anchors.leftMargin: Metrics.space10
+                anchors.right: transport.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.track
+                elide: Text.ElideRight
+                color: Theme.text
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textBody
+                font.weight: Metrics.weightStrong
+            }
+
+            Row {
+                id: transport
+
+                anchors.right: parent.right
+                anchors.rightMargin: Metrics.space8
+                anchors.verticalCenter: parent.verticalCenter
+
+                IconButton {
+                    iconName: "pause"
+                    text: "Pause"
+                }
+
+                IconButton {
+                    iconName: "next"
+                    text: "Next track"
+                }
             }
         }
 
@@ -191,6 +319,27 @@ Item {
 
             Accessible.name: "Brightness"
         }
+
+        // The battery opens the page of the power. The button at the right opens the settings.
+        Row {
+            spacing: Metrics.space4
+
+            ListRow {
+                width: root._inner - settings.width - parent.spacing
+                icon: "battery"
+                text: Math.round(root.battery * 100) + " %"
+                value: root.charging ? "Full in 40 min" : "3 h 20 min"
+                onClicked: root.page = "power"
+            }
+
+            IconButton {
+                id: settings
+
+                anchors.verticalCenter: parent.verticalCenter
+                iconName: "tune"
+                text: "Settings"
+            }
+        }
     }
 
     Page {
@@ -203,17 +352,30 @@ Item {
             text: "Wi-Fi"
             onBack: root.page = "main"
 
+            Spinner {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.wifiState === "searching"
+            }
+
             Switch {
-                checked: root.wifiOn
+                checked: root.wifiOn && root.wifiState !== "blocked"
+                enabled: root.wifiState !== "blocked"
                 onToggled: root.wifiOn = checked
 
                 Accessible.name: "Wi-Fi"
             }
         }
 
+        InlineMessage {
+            width: root._inner
+            visible: root.wifiState === "blocked"
+            kind: "warning"
+            text: "A switch on the computer turns Wi-Fi off."
+        }
+
         Column {
             width: root._inner
-            visible: root.wifiOn
+            visible: root.wifiOn && !["none", "searching", "blocked"].includes(root.wifiState)
 
             Repeater {
                 model: root.networks
@@ -226,6 +388,7 @@ Item {
                     icon: "wifi"
                     iconOpacity: 0.3 + 0.7 * modelData.strength
                     text: modelData.name
+                    value: selected && root.wifiState === "limited" ? "No internet" : ""
                     secure: modelData.secure && modelData.name !== root.network
                     selected: modelData.name === root.network
                     busy: modelData.name === root.connecting
@@ -238,42 +401,144 @@ Item {
                             root.connecting = modelData.name;
                     }
 
-                    // The password field opens inside the row of its network.
+                    // The row shows one item below it, so the parts are in a column.
+                    Column {
+                        width: root._inner
+
+                        // The password field opens inside the row of its network.
+                        Row {
+                            x: Metrics.padRow
+                            height: visible ? implicitHeight + Metrics.space8 : 0
+                            spacing: Metrics.space8
+                            visible: net.modelData.name === root.asking
+
+                            TextField {
+                                id: password
+
+                                width: root._inner - 2 * Metrics.padRow - join.width - parent.spacing
+                                anchors.verticalCenter: parent.verticalCenter
+                                placeholderText: "Password"
+                                echoMode: TextInput.Password
+                                onAccepted: join.clicked()
+                            }
+                            Button {
+                                id: join
+
+                                anchors.verticalCenter: parent.verticalCenter
+                                highlighted: true
+                                text: "Join"
+                                enabled: password.length >= 8
+                                onClicked: {
+                                    root.connecting = net.modelData.name;
+                                    root.asking = "";
+                                }
+                            }
+                        }
+
+                        Problem {
+                            shown: root.wifiState === "wrong" && net.modelData.name === root.asking
+                            text: "The password is not correct."
+                        }
+
+                        Problem {
+                            shown: root.wifiState === "failed" && net.modelData.name === "Studio"
+                            text: "Studio did not answer."
+                            action: "Try again"
+                        }
+
+                        Problem {
+                            shown: root.wifiState === "signin" && net.selected
+                            text: "This network has a page where you sign in."
+                            action: "Sign in"
+                        }
+
+                        // The values of the connection, for the network that the computer uses.
+                        Column {
+                            x: Metrics.padRow
+                            width: root._inner - 2 * Metrics.padRow
+                            height: visible ? implicitHeight + Metrics.space8 : 0
+                            visible: root.wifiState === "details" && net.selected
+                            spacing: Metrics.space4
+
+                            Repeater {
+                                model: [["Address", "192.168.1.24"], ["Speed", "866 Mbit/s"], ["Security", "WPA3"]]
+
+                                Item {
+                                    required property var modelData
+
+                                    width: parent.width
+                                    height: Metrics.lineBody
+
+                                    Text {
+                                        text: parent.modelData[0]
+                                        color: Theme.muted
+                                        font.family: Metrics.fontUi
+                                        font.pixelSize: Metrics.textLabel
+                                    }
+
+                                    Text {
+                                        anchors.right: parent.right
+                                        text: parent.modelData[1]
+                                        color: Theme.text
+                                        font.family: Metrics.fontMono
+                                        font.pixelSize: Metrics.textLabel
+                                    }
+                                }
+                            }
+
+                            Button {
+                                text: "Forget"
+                            }
+                        }
+                    }
+                }
+            }
+
+            // A network that does not show its name.
+            ListRow {
+                icon: "plus"
+                text: "Other network"
+
+                Column {
+                    x: Metrics.padRow
+                    height: visible ? implicitHeight + Metrics.space8 : 0
+                    visible: root.wifiState === "hidden"
+                    spacing: Metrics.space8
+
+                    TextField {
+                        width: root._inner - 2 * Metrics.padRow
+                        placeholderText: "Name"
+                    }
+
                     Row {
-                        x: Metrics.padRow
-                        height: visible ? implicitHeight + Metrics.space8 : 0
                         spacing: Metrics.space8
-                        visible: net.modelData.name === root.asking
 
                         TextField {
-                            id: password
-
-                            width: root._inner - 2 * Metrics.padRow - join.width - parent.spacing
-                            anchors.verticalCenter: parent.verticalCenter
+                            width: root._inner - 2 * Metrics.padRow - other.width - parent.spacing
                             placeholderText: "Password"
                             echoMode: TextInput.Password
-                            onAccepted: join.clicked()
                         }
-                        Button {
-                            id: join
 
-                            anchors.verticalCenter: parent.verticalCenter
+                        Button {
+                            id: other
+
                             highlighted: true
                             text: "Join"
-                            enabled: password.length >= 8
-                            onClicked: {
-                                root.connecting = net.modelData.name;
-                                root.asking = "";
-                            }
                         }
                     }
                 }
             }
         }
 
+        // The search found no network, or it runs.
+        Off {
+            icon: "wifi"
+            visible: root.wifiOn && (root.wifiState === "none" || root.wifiState === "searching")
+        }
+
         Off {
             icon: "wifiOff"
-            visible: !root.wifiOn
+            visible: !root.wifiOn || root.wifiState === "blocked"
         }
     }
 
@@ -287,17 +552,29 @@ Item {
             text: "Bluetooth"
             onBack: root.page = "main"
 
+            Spinner {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.bluetoothState === "searching"
+            }
+
             Switch {
-                checked: root.bluetoothOn
+                checked: root.bluetoothOn && root._bluetooth
+                enabled: root._bluetooth
                 onToggled: root.bluetoothOn = checked
 
                 Accessible.name: "Bluetooth"
             }
         }
 
+        InlineMessage {
+            width: root._inner
+            visible: !root._bluetooth
+            text: "This computer has no Bluetooth."
+        }
+
         Column {
             width: root._inner
-            visible: root.bluetoothOn
+            visible: root.bluetoothOn && root._bluetooth && !["none", "searching"].includes(root.bluetoothState)
 
             Repeater {
                 model: root.devices
@@ -315,33 +592,67 @@ Item {
                     onClicked: if (!modelData.connected)
                         root.pairing = root.pairing === modelData.name ? "" : modelData.name
 
-                    // The code to compare with the code on the device.
-                    Row {
-                        x: Metrics.padRow
-                        height: visible ? implicitHeight + Metrics.space8 : 0
-                        spacing: Metrics.space4
-                        visible: device.modelData.name === root.pairing
+                    // The row shows one item below it, so the parts are in a column.
+                    Column {
+                        width: root._inner
 
-                        Repeater {
-                            model: root.pairingCode.split("")
+                        // The code to compare with the code on the device.
+                        Row {
+                            x: Metrics.padRow
+                            height: visible ? implicitHeight + Metrics.space8 : 0
+                            spacing: Metrics.space4
+                            visible: device.modelData.name === root.pairing
 
-                            Keycap {
-                                required property string modelData
+                            Repeater {
+                                model: root.pairingCode.split("")
 
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: modelData
+                                Keycap {
+                                    required property string modelData
+
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData
+                                }
+                            }
+
+                            Item {
+                                width: Metrics.space8
+                                height: 1
+                            }
+
+                            Button {
+                                // A device with keys gets the code from the keys, so it has no button.
+                                visible: root.bluetoothState !== "pin"
+                                highlighted: true
+                                text: "Pair"
+                                onClicked: root.pairing = ""
                             }
                         }
 
-                        Item {
-                            width: Metrics.space8
-                            height: 1
+                        Problem {
+                            shown: root.bluetoothState === "pin" && device.modelData.name === root.pairing
+                            text: "Type the code on the device. Then press Enter."
                         }
 
-                        Button {
-                            highlighted: true
-                            text: "Pair"
-                            onClicked: root.pairing = ""
+                        Problem {
+                            shown: root.bluetoothState === "failed" && device.modelData.name === "Mouse"
+                            text: "Mouse did not connect."
+                            action: "Try again"
+                        }
+
+                        // The two actions for a device that the computer knows.
+                        Row {
+                            x: Metrics.padRow
+                            height: visible ? implicitHeight + Metrics.space8 : 0
+                            visible: root.bluetoothState === "forget" && device.modelData.name === "Keyboard"
+                            spacing: Metrics.space8
+
+                            Button {
+                                text: "Disconnect"
+                            }
+
+                            Button {
+                                text: "Forget"
+                            }
                         }
                     }
                 }
@@ -350,7 +661,7 @@ Item {
 
         Off {
             icon: "bluetooth"
-            visible: !root.bluetoothOn
+            visible: (!root.bluetoothOn && root._bluetooth) || ["none", "searching"].includes(root.bluetoothState)
         }
     }
 
@@ -385,9 +696,26 @@ Item {
             onPicked: value => root.soundTab = value
         }
 
+        InlineMessage {
+            width: root._inner
+            visible: root.soundState === "unavailable"
+            kind: "error"
+            text: "The sound service does not run."
+
+            Button {
+                text: "Start"
+            }
+        }
+
+        // No device, or no app that plays.
+        Off {
+            icon: root.soundTab === "input" ? "microphone" : "volumeMute"
+            visible: root.soundState === "none"
+        }
+
         Column {
             width: root._inner
-            visible: root.soundTab === "output"
+            visible: root.soundTab === "output" && root.soundState === ""
 
             Repeater {
                 model: [["headphones", "Buds"], ["screen", "Display"], ["volume", "Speakers"]]
@@ -406,7 +734,7 @@ Item {
         Column {
             width: root._inner
             spacing: Metrics.gap
-            visible: root.soundTab === "input"
+            visible: root.soundTab === "input" && root.soundState === ""
 
             Column {
                 width: parent.width
@@ -437,7 +765,7 @@ Item {
         Column {
             width: root._inner
             spacing: Metrics.gap
-            visible: root.soundTab === "apps"
+            visible: root.soundTab === "apps" && root.soundState === ""
 
             Repeater {
                 model: [["music", "Music", 0.84], ["globe", "Firefox", 0.45], ["chat", "Messages", 0.6]]
@@ -449,6 +777,151 @@ Item {
                     iconName: modelData[0]
                     label: modelData[1]
                     value: modelData[2]
+                }
+            }
+        }
+    }
+
+    Page {
+        id: nightPage
+
+        active: root.page === "night"
+
+        PanelHeader {
+            width: root._inner
+            text: "Night light"
+            onBack: root.page = "main"
+
+            Switch {
+                checked: root.nightOn
+                onToggled: root.nightOn = checked
+
+                Accessible.name: "Night light"
+            }
+        }
+
+        // The fill shows how warm the colors are.
+        BigSlider {
+            width: root._inner
+            enabled: root.nightOn
+            opacity: enabled ? 1 : Theme.disabled
+            iconName: "bulb"
+            value: 0.55
+
+            Accessible.name: "Warmth"
+        }
+
+        Segmented {
+            enabled: root.nightOn
+            opacity: enabled ? 1 : Theme.disabled
+            label: "Time"
+            options: [
+                {
+                    "value": "sun",
+                    "text": "Sunset to sunrise"
+                },
+                {
+                    "value": "hours",
+                    "text": "Your hours"
+                },
+                {
+                    "value": "always",
+                    "text": "Always"
+                }
+            ]
+            value: root.nightSchedule
+            onPicked: value => root.nightSchedule = value
+        }
+
+        Column {
+            width: root._inner
+            visible: root.nightSchedule === "hours"
+            enabled: root.nightOn
+            opacity: enabled ? 1 : Theme.disabled
+
+            ListRow {
+                icon: "moon"
+                text: "Start"
+                value: "21:00"
+            }
+
+            ListRow {
+                icon: "sun"
+                text: "End"
+                value: "07:00"
+            }
+        }
+    }
+
+    Page {
+        id: powerPage
+
+        active: root.page === "power"
+
+        PanelHeader {
+            width: root._inner
+            text: "Power"
+            onBack: root.page = "main"
+        }
+
+        // The level of the battery, and the time that is left.
+        Row {
+            x: Metrics.padRow
+            spacing: Metrics.space12
+
+            Icon {
+                id: cell
+
+                anchors.verticalCenter: parent.verticalCenter
+                name: "battery"
+                color: root.battery < 0.2 && !root.charging ? Theme.warning : Theme.muted
+            }
+
+            Meter {
+                anchors.verticalCenter: parent.verticalCenter
+                width: root._inner - 2 * Metrics.padRow - cell.width - level.width - left.width - 3 * parent.spacing
+                value: root.battery
+                color: root.charging ? Theme.success : root.battery < 0.2 ? Theme.warning : Theme.accent
+            }
+
+            Text {
+                id: level
+
+                anchors.verticalCenter: parent.verticalCenter
+                text: Math.round(root.battery * 100) + " %"
+                color: Theme.text
+                font.family: Metrics.fontMono
+                font.pixelSize: Metrics.textLabel
+            }
+
+            Text {
+                id: left
+
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.charging ? "Full in 40 min" : root.battery < 0.2 ? "25 min" : "3 h 20 min"
+                color: Theme.muted
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textLabel
+            }
+        }
+
+        Column {
+            width: root._inner
+
+            Repeater {
+                model: [["saver", "Power saver", "battery"], ["balanced", "Balanced", "tune"], ["performance", "Performance", "chip"]]
+
+                ListRow {
+                    required property var modelData
+                    // The computer gives no full power on a low battery.
+                    readonly property bool off: modelData[0] === "performance" && root.battery < 0.2 && !root.charging
+
+                    icon: modelData[2]
+                    text: modelData[1]
+                    selected: modelData[0] === root.powerMode
+                    enabled: !off
+                    opacity: off ? Theme.disabled : 1
+                    onClicked: root.powerMode = modelData[0]
                 }
             }
         }
