@@ -144,6 +144,7 @@ Doc {
                         from: 50
                         to: 66
                         value: 58
+                        suffix: "%"
                     }
                 }
                 SettingRow {

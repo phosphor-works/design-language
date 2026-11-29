@@ -204,11 +204,12 @@ Rectangle {
         }
 
         Slider {
-            width: 110
+            width: 150
             height: Metrics.controlHeight
             from: 0
             to: 24
             stepSize: 1
+            suffix: "px"
             value: Session.globals.corners
             onMoved: Session.setGlobal("corners", value)
 

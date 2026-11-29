@@ -14,6 +14,7 @@ Story {
             from: 0
             to: 24
             value: 10
+            suffix: "px"
         }
     }
 
@@ -21,7 +22,56 @@ Story {
         name: "Empty"
 
         Slider {
+            from: 0
+            to: 100
             value: 0
+            suffix: "%"
+        }
+    }
+
+    Variant {
+        name: "Decimals"
+
+        Slider {
+            from: 0
+            to: 2
+            stepSize: 0.05
+            value: 1.25
+            decimals: 2
+            suffix: "×"
+        }
+    }
+
+    Variant {
+        name: "Own text"
+
+        Slider {
+            from: 0
+            to: 2000
+            stepSize: 50
+            value: 0
+            format: value => value === 0 ? "Off" : Math.round(value) + " ms"
+        }
+    }
+
+    Variant {
+        name: "No number"
+
+        Slider {
+            value: 0.4
+            valueVisible: false
+        }
+    }
+
+    Variant {
+        name: "Off"
+
+        Slider {
+            from: 0
+            to: 24
+            value: 10
+            suffix: "px"
+            enabled: false
         }
     }
 

@@ -68,98 +68,275 @@ Item {
         }
     }
 
+    // One condition: a property of the window, how to compare it, and the value.
+    component Condition: Item {
+        property string field
+        property string operation: "is"
+        property string value
+        property bool choice: false
+
+        width: parent.width
+        height: 40
+
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Metrics.space8
+
+            ComboBox {
+                width: 138
+                model: [parent.parent.field]
+                Accessible.name: "Property"
+            }
+
+            ComboBox {
+                width: 96
+                model: [parent.parent.operation]
+                Accessible.name: "Comparison"
+            }
+
+            TextField {
+                visible: !parent.parent.choice
+                height: Metrics.controlHeight
+                width: parent.parent.width - 138 - 96 - Metrics.controlHeight - 3 * Metrics.space8
+                text: parent.parent.value
+                Accessible.name: "Value"
+            }
+
+            ComboBox {
+                visible: parent.parent.choice
+                width: parent.parent.width - 138 - 96 - Metrics.controlHeight - 3 * Metrics.space8
+                model: [parent.parent.value]
+                Accessible.name: "Value"
+            }
+
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                iconName: "close"
+                text: "Remove the condition"
+            }
+        }
+    }
+
+    // A group of conditions. The line at the left shows which conditions are in the group.
+    component ConditionGroup: Column {
+        property string mode: "all"
+        default property alias conditions: inner.data
+
+        width: parent.width
+
+        Item {
+            width: parent.width
+            height: 40
+
+            Segmented {
+                anchors.verticalCenter: parent.verticalCenter
+                label: "The conditions that must be true"
+                options: [
+                    {
+                        "value": "all",
+                        "text": "All"
+                    },
+                    {
+                        "value": "any",
+                        "text": "Any"
+                    },
+                    {
+                        "value": "none",
+                        "text": "None"
+                    }
+                ]
+                value: parent.parent.mode
+            }
+        }
+
+        Item {
+            width: parent.width
+            height: inner.height
+
+            Rectangle {
+                x: Metrics.space6
+                width: 2
+                height: parent.height
+                radius: 1
+                color: Theme.line
+            }
+
+            Column {
+                id: inner
+
+                x: Metrics.space20
+                width: parent.width - x
+            }
+        }
+    }
+
     Column {
         anchors.left: list.right
         anchors.leftMargin: Metrics.space20
         anchors.right: parent.right
         visible: root.rules.length > 0
-        spacing: Metrics.gapSection
+        spacing: Metrics.space20
 
-        SettingSection {
-            text: "Window"
+        SettingGroup {
+            width: parent.width
 
-            SettingGroup {
-                width: parent.width
+            SettingRow {
+                text: "Name"
 
-                SettingRow {
-                    text: "Name"
+                Row {
+                    spacing: Metrics.space12
 
                     TextField {
                         width: 220
                         text: "Steam friends list"
                         Accessible.name: "Name"
                     }
-                }
 
-                SettingRow {
-                    text: "App"
-
-                    TextField {
-                        width: 220
-                        text: "steam"
-                        Accessible.name: "App"
-                    }
-                }
-
-                SettingRow {
-                    text: "Title contains"
-
-                    TextField {
-                        width: 220
-                        text: "Friends List"
-                        Accessible.name: "Title contains"
+                    Switch {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: true
+                        Accessible.name: "The rule is on"
                     }
                 }
             }
         }
 
         SettingSection {
-            text: "Placement"
+            text: "When"
 
-            SettingGroup {
+            Rectangle {
                 width: parent.width
+                height: when.height + 2 * Metrics.space12
+                radius: Metrics.radiusCard
+                color: Theme.card
 
-                SettingRow {
-                    text: "Action"
+                Column {
+                    id: when
 
-                    Segmented {
-                        label: "Action"
-                        options: [
-                            {
-                                "value": "float",
-                                "text": "Float"
-                            },
-                            {
-                                "value": "zone",
-                                "text": "Zone"
-                            },
-                            {
-                                "value": "screen",
-                                "text": "Screen"
-                            },
-                            {
-                                "value": "ignore",
-                                "text": "Ignore"
+                    x: Metrics.padCard
+                    y: Metrics.space12
+                    width: parent.width - 2 * Metrics.padCard
+
+                    ConditionGroup {
+                        mode: "all"
+
+                        Condition {
+                            field: "Application"
+                            value: "steam"
+                        }
+
+                        ConditionGroup {
+                            mode: "any"
+
+                            Condition {
+                                field: "Title"
+                                operation: "contains"
+                                value: "Friends List"
                             }
-                        ]
-                        value: "float"
-                    }
-                }
 
-                SettingRow {
-                    text: "Restore the position"
+                            Condition {
+                                field: "Window type"
+                                value: "Utility"
+                                choice: true
+                            }
+                        }
 
-                    Switch {
-                        checked: true
-                        Accessible.name: "Restore the position"
+                        Row {
+                            height: 40
+                            spacing: Metrics.space8
+
+                            Button {
+                                anchors.verticalCenter: parent.verticalCenter
+                                flat: true
+                                text: "Add a condition"
+                            }
+
+                            Button {
+                                anchors.verticalCenter: parent.verticalCenter
+                                flat: true
+                                text: "Add a group"
+                            }
+                        }
                     }
                 }
             }
         }
 
-        Button {
-            text: "Delete rule"
-            flat: true
+        SettingSection {
+            text: "Then"
+
+            Rectangle {
+                width: parent.width
+                height: then.height + 2 * Metrics.space12
+                radius: Metrics.radiusCard
+                color: Theme.card
+
+                Column {
+                    id: then
+
+                    x: Metrics.padCard
+                    y: Metrics.space12
+                    width: parent.width - 2 * Metrics.padCard
+
+                    Item {
+                        width: parent.width
+                        height: 40
+
+                        ComboBox {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 200
+                            model: ["Float the window"]
+                            Accessible.name: "Action"
+                        }
+
+                        IconButton {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "close"
+                            text: "Remove the action"
+                        }
+                    }
+
+                    Item {
+                        width: parent.width
+                        height: 40
+
+                        ComboBox {
+                            id: action
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 200
+                            model: ["Set the border color"]
+                            Accessible.name: "Action"
+                        }
+
+                        ColorButton {
+                            anchors.left: action.right
+                            anchors.leftMargin: Metrics.space8
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.green
+                        }
+
+                        IconButton {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "close"
+                            text: "Remove the action"
+                        }
+                    }
+
+                    Item {
+                        width: parent.width
+                        height: 40
+
+                        Button {
+                            anchors.verticalCenter: parent.verticalCenter
+                            flat: true
+                            text: "Add an action"
+                        }
+                    }
+                }
+            }
         }
     }
 

@@ -141,6 +141,7 @@ Column {
                     from: 0
                     to: 32
                     value: 8
+                    suffix: "px"
                     Accessible.name: "Between windows"
                 }
             }
@@ -152,6 +153,7 @@ Column {
                     from: 0
                     to: 32
                     value: 12
+                    suffix: "px"
                     Accessible.name: "At the screen edge"
                 }
             }
