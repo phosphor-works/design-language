@@ -155,6 +155,17 @@ Item {
         }
     }
 
+    // A search runs. The spinner is in the place of the list that the search fills.
+    component Searching: Item {
+        width: root._inner
+        height: Metrics.rowHeight
+
+        Spinner {
+            anchors.centerIn: parent
+            size: Metrics.iconLarge
+        }
+    }
+
     // The content of a page when its radio or its list is off.
     component Off: Item {
         property string icon
@@ -226,14 +237,14 @@ Item {
             }
             Tile {
                 width: (root._inner - Metrics.gap) / 2
-                icon: "moon"
+                icon: "contrast"
                 text: "Dark mode"
                 checked: root.darkMode
                 onToggled: root.darkMode = !root.darkMode
             }
             Tile {
                 width: (root._inner - Metrics.gap) / 2
-                icon: "send"
+                icon: "airplane"
                 text: "Airplane mode"
                 checked: root.airplane
                 onToggled: root.airplane = !root.airplane
@@ -326,7 +337,7 @@ Item {
 
             ListRow {
                 width: root._inner - settings.width - parent.spacing
-                icon: "battery"
+                icon: root.charging ? "batteryCharging" : "battery"
                 text: Math.round(root.battery * 100) + " %"
                 value: root.charging ? "Full in 40 min" : "3 h 20 min"
                 onClicked: root.page = "power"
@@ -351,11 +362,6 @@ Item {
             width: root._inner
             text: "Wi-Fi"
             onBack: root.page = "main"
-
-            Spinner {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: root.wifiState === "searching"
-            }
 
             Switch {
                 checked: root.wifiOn && root.wifiState !== "blocked"
@@ -530,10 +536,14 @@ Item {
             }
         }
 
-        // The search found no network, or it runs.
+        // The search found no network.
         Off {
             icon: "wifi"
-            visible: root.wifiOn && (root.wifiState === "none" || root.wifiState === "searching")
+            visible: root.wifiOn && root.wifiState === "none"
+        }
+
+        Searching {
+            visible: root.wifiOn && root.wifiState === "searching"
         }
 
         Off {
@@ -551,11 +561,6 @@ Item {
             width: root._inner
             text: "Bluetooth"
             onBack: root.page = "main"
-
-            Spinner {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: root.bluetoothState === "searching"
-            }
 
             Switch {
                 checked: root.bluetoothOn && root._bluetooth
@@ -661,7 +666,11 @@ Item {
 
         Off {
             icon: "bluetooth"
-            visible: (!root.bluetoothOn && root._bluetooth) || ["none", "searching"].includes(root.bluetoothState)
+            visible: (!root.bluetoothOn && root._bluetooth) || root.bluetoothState === "none"
+        }
+
+        Searching {
+            visible: root.bluetoothOn && root.bluetoothState === "searching"
         }
     }
 
@@ -873,7 +882,7 @@ Item {
                 id: cell
 
                 anchors.verticalCenter: parent.verticalCenter
-                name: "battery"
+                name: root.charging ? "batteryCharging" : "battery"
                 color: root.battery < 0.2 && !root.charging ? Theme.warning : Theme.muted
             }
 
@@ -909,7 +918,7 @@ Item {
             width: root._inner
 
             Repeater {
-                model: [["saver", "Power saver", "battery"], ["balanced", "Balanced", "tune"], ["performance", "Performance", "chip"]]
+                model: [["saver", "Power saver", "leaf"], ["balanced", "Balanced", "tune"], ["performance", "Performance", "bolt"]]
 
                 ListRow {
                     required property var modelData

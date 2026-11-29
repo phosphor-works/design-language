@@ -100,19 +100,19 @@ Story {
 
             FeedbackOsd {
                 form: "state"
-                iconName: "maximize"
+                iconName: "fullscreen"
                 text: "Full column"
             }
 
             FeedbackOsd {
                 form: "state"
-                iconName: "file"
+                iconName: "tabs"
                 text: "Tabs"
                 on: false
             }
 
             Osd {
-                iconName: "drop"
+                iconName: "float"
                 text: "Floating"
             }
 

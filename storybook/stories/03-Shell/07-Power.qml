@@ -16,7 +16,7 @@ Story {
     }
 
     Variant {
-        name: "An action asks one time"
+        name: "An action that stops work: the first press lights its row, and the second press does it"
 
         PanelFrame {
             PowerPanel {
@@ -73,7 +73,7 @@ Story {
 
             PanelFrame {
                 OsdPanel {
-                    icon: "microphone"
+                    icon: "micOff"
                     text: "Microphone"
                     on: false
                 }
