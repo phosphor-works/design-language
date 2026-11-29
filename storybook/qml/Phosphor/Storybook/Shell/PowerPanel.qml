@@ -5,8 +5,9 @@ import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
 
-// The session actions. An action that stops work asks one time: its row opens and shows one
-// button. The panel shows no question, no warning sentence and no time that counts down.
+// The session actions. An action that stops work needs two presses. The first press gives its
+// row the accent fill, and the second press does the action. The panel shows no question, no
+// second button, no warning sentence and no time that counts down.
 //
 // An action that the computer cannot do has no row. `without` takes actions away by their name:
 // the lock screen has no Lock and no Log out.
@@ -27,7 +28,7 @@ Column {
             "confirm": false
         },
         {
-            "icon": "moon",
+            "icon": "hibernate",
             "name": "Hibernate",
             "confirm": false
         },
@@ -57,35 +58,64 @@ Column {
     Repeater {
         model: root.actions.filter(action => !root.without.includes(action.name))
 
-        ListRow {
+        Item {
             id: action
 
             required property var modelData
+            readonly property bool armed: modelData.name === root.asking
 
             width: root.width - 2 * Metrics.space8
-            icon: modelData.icon
-            text: modelData.name
-            highlighted: modelData.name === root.asking
-            onClicked: {
-                if (!modelData.confirm)
-                    root.chosen(modelData.name);
-                else
-                    root.asking = root.asking === modelData.name ? "" : modelData.name;
+            height: row.implicitHeight
+
+            ListRow {
+                id: row
+
+                width: parent.width
+                visible: !action.armed
+                icon: action.modelData.icon
+                text: action.modelData.name
+                onClicked: {
+                    if (!action.modelData.confirm)
+                        root.chosen(action.modelData.name);
+                    else
+                        root.asking = action.modelData.name;
+                }
             }
 
-            Item {
-                width: action.width
-                height: visible ? confirm.height + Metrics.space8 : 0
-                visible: action.modelData.name === root.asking
+            // The row after the first press. It has the accent fill, and the second press does
+            // the action. A press on a different row takes the fill away.
+            Rectangle {
+                anchors.fill: parent
+                visible: action.armed
+                radius: Metrics.radiusControl
+                color: Theme.accent
 
-                Button {
-                    id: confirm
+                Accessible.role: Accessible.Button
+                Accessible.name: action.modelData.name
+                Accessible.description: "The second press does the action"
+
+                Icon {
+                    id: glyph
 
                     x: Metrics.padRow
-                    width: parent.width - 2 * Metrics.padRow
-                    highlighted: true
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: action.modelData.icon
+                    color: Theme.ink
+                }
+
+                Text {
+                    anchors.left: glyph.right
+                    anchors.leftMargin: Metrics.iconGap
+                    anchors.verticalCenter: parent.verticalCenter
                     text: action.modelData.name
-                    onClicked: root.chosen(action.modelData.name)
+                    color: Theme.ink
+                    font.family: Metrics.fontUi
+                    font.pixelSize: Metrics.textRow
+                    font.weight: Metrics.weightStrong
+                }
+
+                TapHandler {
+                    onTapped: root.chosen(action.modelData.name)
                 }
             }
         }

@@ -66,12 +66,12 @@ WindowFrame {
         },
         {
             "text": "Split to the right",
-            "icon": "tiling",
+            "icon": "splitRight",
             "keys": ["Ctrl", "Shift", "D"]
         },
         {
             "text": "Split down",
-            "icon": "tiling",
+            "icon": "splitDown",
             "keys": ["Ctrl", "Shift", "E"]
         },
         {

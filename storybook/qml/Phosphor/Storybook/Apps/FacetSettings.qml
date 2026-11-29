@@ -97,7 +97,7 @@ WindowFrame {
                 {
                     "id": "snapping-windows",
                     "text": "Windows",
-                    "icon": "maximize"
+                    "icon": "window"
                 }
             ]
         },
@@ -120,7 +120,7 @@ WindowFrame {
                 {
                     "id": "tiling-windows",
                     "text": "Windows",
-                    "icon": "maximize"
+                    "icon": "window"
                 }
             ]
         },
@@ -148,12 +148,12 @@ WindowFrame {
                 {
                     "id": "scrolling-tabs",
                     "text": "Tabs",
-                    "icon": "file"
+                    "icon": "tabs"
                 },
                 {
                     "id": "scrolling-windows",
                     "text": "Windows",
-                    "icon": "maximize"
+                    "icon": "window"
                 },
                 {
                     "id": "scrolling-selector",
@@ -172,7 +172,7 @@ WindowFrame {
         {
             "id": "rules",
             "text": "Rules",
-            "icon": "edit",
+            "icon": "filter",
             "module": "placement"
         },
         {
@@ -206,14 +206,14 @@ WindowFrame {
         {
             "id": "style",
             "text": "Style",
-            "icon": "sun",
+            "icon": "palette",
             "module": "lambent",
             "tabs": ["Look", "Presets"]
         },
         {
             "id": "windows",
             "text": "Windows",
-            "icon": "maximize",
+            "icon": "window",
             "module": "placement"
         },
         {
@@ -258,7 +258,7 @@ WindowFrame {
         {
             "id": "library",
             "text": "Library",
-            "icon": "folder",
+            "icon": "layers",
             "module": "placement",
             "tabs": ["Effects", "Decorations", "Overlays", "Curves", "Sets"]
         },
@@ -325,7 +325,7 @@ WindowFrame {
                 {
                     "id": "terminal-font",
                     "text": "Font",
-                    "icon": "edit"
+                    "icon": "text"
                 },
                 {
                     "id": "terminal-colors",
@@ -335,7 +335,7 @@ WindowFrame {
                 {
                     "id": "terminal-window",
                     "text": "Window",
-                    "icon": "maximize"
+                    "icon": "window"
                 },
                 {
                     "id": "terminal-behavior",
@@ -355,7 +355,7 @@ WindowFrame {
                 {
                     "id": "terminal-links",
                     "text": "Links",
-                    "icon": "globe"
+                    "icon": "link"
                 },
                 {
                     "id": "terminal-notifications",
