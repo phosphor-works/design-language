@@ -10,44 +10,6 @@ import Phosphor.Storybook.Apps
 // of Phosphor are examples, because no document lists its settings.
 Story {
     Variant {
-        name: "Lambent: Wallpaper"
-
-        FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
-            page: "wallpaper"
-        }
-    }
-
-    Variant {
-        name: "Lambent: Style, Look"
-
-        FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
-            page: "style"
-            tab: "Look"
-        }
-    }
-
-    Variant {
-        name: "Lambent: Style, Presets"
-
-        FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
-            page: "style"
-            tab: "Presets"
-        }
-    }
-
-    Variant {
-        name: "Lambent: Bar"
-
-        FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
-            page: "bar"
-        }
-    }
-
-    Variant {
         name: "Lambent: Notifications"
 
         FacetSettings {
