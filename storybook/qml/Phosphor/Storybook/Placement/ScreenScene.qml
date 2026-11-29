@@ -9,6 +9,10 @@ import Phosphor.Storybook
 // the windows, and `count` is the number of windows that the screen has. Put the surface inside:
 // it is above the windows. `shade` puts the shade below the surface, for a surface that takes the
 // pointer.
+//
+// In the engine, a surface pack draws the corners, the border and the glow of each surface, and
+// the surface sets `edge` to false. The mockups show the edge that the components draw, which is
+// the look of a pack that adds nothing.
 Rectangle {
     id: root
 
@@ -75,6 +79,26 @@ Rectangle {
         radius: parent.radius
         visible: root.shade
         color: Theme.shade
+    }
+
+    // The compositor blurs the windows behind a surface of glass. The mockup has no blur, so the
+    // edges and the titles of the windows show through the surface. A plate in the color of the
+    // desktop is behind each surface of glass, in the place of the blur.
+    Repeater {
+        model: slot.children
+
+        Rectangle {
+            required property Item modelData
+            readonly property bool glass: modelData.radius !== undefined && modelData.color !== undefined && Qt.colorEqual(modelData.color, Theme.shellSurface)
+
+            x: modelData.x
+            y: modelData.y
+            width: modelData.width
+            height: modelData.height
+            visible: glass && modelData.visible
+            radius: glass ? modelData.radius : 0
+            color: Theme.desktop
+        }
     }
 
     Item {

@@ -109,4 +109,14 @@ Story {
             text: "The window did not move."
         }
     }
+
+    Variant {
+        name: "With no edge: a surface pack draws the corners, the border and the glow"
+
+        Osd {
+            edge: false
+            iconName: "sync"
+            text: "Rotated"
+        }
+    }
 }
