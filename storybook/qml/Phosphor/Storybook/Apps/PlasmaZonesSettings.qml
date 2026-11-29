@@ -354,6 +354,21 @@ WindowFrame {
                     "animations-transitions": "PzCardListPage.qml",
                     "surfaces": "PzSurfacesPage.qml",
                     "library": "PzLibraryPage.qml",
+                    "snapping-overlay": "PzSettingsPage.qml",
+                    "snapping-selector": "PzSettingsPage.qml",
+                    "snapping-windows": "PzSettingsPage.qml",
+                    "tiling-windows": "PzSettingsPage.qml",
+                    "scrolling-general": "PzSettingsPage.qml",
+                    "scrolling-columns": "PzSettingsPage.qml",
+                    "scrolling-tabs": "PzSettingsPage.qml",
+                    "scrolling-windows": "PzSettingsPage.qml",
+                    "scrolling-selector": "PzSettingsPage.qml",
+                    "animations-general": "PzSettingsPage.qml",
+                    "general": "PzSettingsPage.qml",
+                    "editor": "PzSettingsPage.qml",
+                    "tiling-algorithms": "PzGalleryPage.qml",
+                    "scrolling-templates": "PzGalleryPage.qml",
+                    "animations-motion": "PzCardListPage.qml",
                     "windows": "PzWindowsPage.qml",
                     "overlays": "PzOverlaysPage.qml",
                     "workspaces": "PzWorkspacesPage.qml",
@@ -363,6 +378,8 @@ WindowFrame {
                     "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
                 })[root.page] ?? ""
             onLoaded: {
+                if (item.page !== undefined)
+                    item.page = Qt.binding(() => root.page);
                 if (item.variant !== undefined)
                     item.variant = Qt.binding(() => root.variant);
                 if (item.tab !== undefined)
