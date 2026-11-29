@@ -380,7 +380,9 @@ WindowFrame {
         }
     ]
     // The entries of the modules that the mockup has.
-    readonly property var nav: _only(tree)
+    readonly property var nav: _only(tree).map(entry => entry.id === "about" && news > 0 ? Object.assign({}, entry, {
+            "count": news
+        }) : entry)
 
     function _has(entry: var): bool {
         return entry.module === undefined || modules.includes(entry.module);
@@ -419,7 +421,11 @@ WindowFrame {
     readonly property var tabs: (entry.tabs ?? []).filter(part => typeof part === "string" || _has(part)).map(part => typeof part === "string" ? part : part.text)
     readonly property string moduleName: moduleNames[entry.module ?? ""] ?? "Facet"
     // A task that starts from a page has its own name, after the name of the page.
-    readonly property string task: page === "rules" && variant === "wizard" ? "New rule" : ""
+    readonly property string task: page === "rules" && variant === "wizard" ? "New rule" : page === "about" && notes ? "What is new" : ""
+    // The release notes are a page that opens from About.
+    readonly property bool notes: ["whatsnew", "search", "fixed", "none", "failed"].includes(variant)
+    // The number of apps that have a release that the user did not see. About shows it.
+    property int news: 0
     readonly property string currentTab: tab !== "" ? tab : tabs[0] ?? ""
 
     implicitWidth: 1040
@@ -612,7 +618,7 @@ WindowFrame {
                     "windows": "PzWindowsPage.qml",
                     "overlays": "PzOverlaysPage.qml",
                     "workspaces": "PzWorkspacesPage.qml",
-                    "about": "PzAboutPage.qml",
+                    "about": root.notes ? "FcWhatsNewPage.qml" : "PzAboutPage.qml",
                     "shortcuts": "PzShortcutsPage.qml",
                     "priority": "PzPriorityPage.qml",
                     "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
