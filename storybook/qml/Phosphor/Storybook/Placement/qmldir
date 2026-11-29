@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+module Phosphor.Storybook.Placement
+singleton PlacementSamples 1.0 PlacementSamples.qml
+FeedbackOsd 1.0 FeedbackOsd.qml
+LayoutOsd 1.0 LayoutOsd.qml
+LayoutPicker 1.0 LayoutPicker.qml
+ScreenScene 1.0 ScreenScene.qml
+SnapAssist 1.0 SnapAssist.qml
+TabIndicator 1.0 TabIndicator.qml
+ZoneSelector 1.0 ZoneSelector.qml

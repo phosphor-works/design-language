@@ -209,6 +209,37 @@ Story {
     }
 
     Variant {
+        name: "Layout preview: the zones of a layout with numbers, a zone that gets the window, a strip"
+
+        Row {
+            spacing: Metrics.gapSection
+
+            LayoutPreview {
+                windowColor: Theme.field
+                windows: [0, 1, 2].map(index => ({
+                            "x": index / 3,
+                            "y": 0,
+                            "w": 1 / 3,
+                            "h": 1,
+                            "label": String(index + 1),
+                            "selected": index === 1
+                        }))
+            }
+
+            LayoutPreview {
+                windowColor: Theme.field
+                axis: "horizontal"
+                windows: [0, 1].map(index => ({
+                            "x": index / 2,
+                            "y": 0,
+                            "w": 1 / 2,
+                            "h": 1
+                        }))
+            }
+        }
+    }
+
+    Variant {
         name: "Window frame: focused, not focused"
 
         Row {
