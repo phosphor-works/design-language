@@ -8,7 +8,7 @@ import Phosphor.Storybook.Shell
 
 Story {
     Variant {
-        name: "No query"
+        name: "No text: the pinned apps, then the windows of the workspace"
 
         PanelFrame {
             LauncherPanel {}
@@ -32,6 +32,27 @@ Story {
         PanelFrame {
             LauncherPanel {
                 query: "zed"
+            }
+        }
+    }
+
+    Variant {
+        name: "One list for apps, windows and actions. The kind is at the right."
+
+        PanelFrame {
+            LauncherPanel {
+                query: "fl"
+            }
+        }
+    }
+
+    Variant {
+        name: "No pinned app and no window: the field only"
+
+        PanelFrame {
+            LauncherPanel {
+                pinned: []
+                windows: []
             }
         }
     }

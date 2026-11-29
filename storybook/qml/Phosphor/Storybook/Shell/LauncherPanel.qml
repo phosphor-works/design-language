@@ -4,8 +4,12 @@
 import QtQuick
 import Phosphor.Design
 
-// The launcher: one field, and the apps that match it. The panel has no title, no categories and no
-// hint line. The list becomes shorter while the user types, and the panel follows it.
+// The launcher: one field, and the items that match it. The panel has no title, no categories, no
+// filter and no hint line. The list becomes shorter while the user types, and the panel follows it.
+//
+// With no text in the field, the list has the apps that the user pinned and then the windows of
+// the workspace. A window and an action have their kind at the right of the row, so one list holds
+// the three kinds. `pinned` and `windows` are the two parts of the start list.
 //
 // It is the Palette of the design library, the same surface as the list of commands of an app.
 Item {
@@ -47,9 +51,36 @@ Item {
             "name": "Messages"
         }
     ]
+    property var pinned: ["Afterglow", "Firefox", "Files"]
+    property var windows: [
+        {
+            "icon": "edit",
+            "name": "Shell.qml",
+            "kind": "Window"
+        },
+        {
+            "icon": "globe",
+            "name": "Phosphor design language",
+            "kind": "Window"
+        }
+    ]
+    property var actions: [
+        {
+            "icon": "lock",
+            "name": "Lock the screen",
+            "kind": "Action"
+        },
+        {
+            "icon": "tune",
+            "name": "Float the window",
+            "kind": "Action"
+        }
+    ]
     readonly property var matches: {
         const wanted = query.trim().toLowerCase();
-        return apps.filter(app => app.name.toLowerCase().includes(wanted)).slice(0, 6);
+        if (wanted === "")
+            return apps.filter(app => pinned.includes(app.name)).concat(windows).slice(0, 6);
+        return apps.concat(windows, actions).filter(item => item.name.toLowerCase().includes(wanted)).slice(0, 6);
     }
 
     signal launched(string name)
@@ -70,9 +101,10 @@ Item {
         width: root.width - 2 * Metrics.pad
         height: implicitHeight
         rows: 6
-        model: root.matches.map(app => ({
-                    "text": app.name,
-                    "icon": app.icon
+        model: root.matches.map(item => ({
+                    "text": item.name,
+                    "icon": item.icon,
+                    "detail": item.kind ?? ""
                 }))
         onActivated: index => root.launched(root.matches[index].name)
     }
