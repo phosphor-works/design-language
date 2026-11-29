@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Templates as T
 import Phosphor.Design
 
@@ -14,11 +15,21 @@ import Phosphor.Design
 // to their new positions.
 //
 // The overview has no title, no second list of the same windows and no key hints.
+//
+// The actions of the current workspace are next to the mode: each mode has the actions that
+// change its windows. An action is for the workspace or for the window that has the focus, which
+// the picture shows with the cyan edge. "off" is a workspace where placement is off.
 Column {
     id: root
 
     property int current: 0
-    property string mode: "tiling" // snapping, tiling, scrolling
+    property string mode: "tiling" // snapping, tiling, scrolling, off
+    readonly property var actions: ({
+            "snapping": [["zones", "Snap all"], ["edit", "Edit the layout"]],
+            "tiling": [["sync", "Arrange again"], ["star", "Make it the main window"]],
+            "scrolling": [["fullscreen", "Fill the column"], ["scrolling", "Same width"]],
+            "off": []
+        })
     // Each workspace: { name, windows }. See LayoutPreview for a window.
     property var workspaces: SamplePlacement.workspaces
 
@@ -85,7 +96,7 @@ Column {
                             anchors.fill: parent
                             anchors.margins: Metrics.space8
                             // Only the current workspace changes with the mode switch below.
-                            windows: root.arrange(space.modelData.windows, space.isCurrent ? root.mode : "tiling")
+                            windows: root.arrange(space.modelData.windows, space.isCurrent && root.mode !== "off" ? root.mode : "tiling")
                         }
                     }
 
@@ -111,24 +122,57 @@ Column {
         }
     }
 
-    Segmented {
+    Row {
         anchors.horizontalCenter: parent.horizontalCenter
-        label: "Placement"
-        options: [
-            {
-                "value": "snapping",
-                "text": "Snapping"
-            },
-            {
-                "value": "tiling",
-                "text": "Tiling"
-            },
-            {
-                "value": "scrolling",
-                "text": "Scrolling"
+        spacing: Metrics.gapSection
+
+        Segmented {
+            anchors.verticalCenter: parent.verticalCenter
+            label: "Placement"
+            options: [
+                {
+                    "value": "snapping",
+                    "text": "Snapping"
+                },
+                {
+                    "value": "tiling",
+                    "text": "Tiling"
+                },
+                {
+                    "value": "scrolling",
+                    "text": "Scrolling"
+                },
+                {
+                    "value": "off",
+                    "text": "Off"
+                }
+            ]
+            value: root.mode
+            onPicked: value => root.mode = value
+        }
+
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Metrics.space4
+
+            Repeater {
+                model: root.actions[root.mode] ?? []
+
+                Button {
+                    required property var modelData
+
+                    flat: true
+                    icon.name: modelData[0]
+                    text: modelData[1]
+                }
             }
-        ]
-        value: root.mode
-        onPicked: value => root.mode = value
+
+            // The stage shows the workspace at its full size.
+            Button {
+                flat: true
+                icon.name: "layers"
+                text: "Stage"
+            }
+        }
     }
 }

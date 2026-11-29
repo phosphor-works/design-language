@@ -14,12 +14,21 @@ import Phosphor.Design
 //
 // The stage has no title, no inspector column and no key hints. The pictures at the side are the
 // same pictures as in the overview.
+//
+// The user moves a window with the pointer. A window over the picture of a workspace goes to that
+// workspace: `moveTo` is that workspace, and its picture has the accent edge. In the snapping
+// mode, a window over a zone goes to that zone: `zoneAt` is that zone. The stage has no list of
+// actions for a window, because the position of the window is the action.
 Item {
     id: root
 
     property int current: 0
     property int selected: 0 // the window that has the focus
     property string mode: "tiling" // snapping, tiling, scrolling
+    // The workspace below the window that the user moves. A value below 0 is no workspace.
+    property int moveTo: -1
+    // The zone below the window that the user moves. A value below 0 is no zone.
+    property int zoneAt: -1
     property var workspaces: SamplePlacement.workspaces
 
     signal picked(int index)
@@ -99,6 +108,8 @@ Item {
                 background: Rectangle {
                     radius: Metrics.radiusCard
                     color: space.isCurrent ? Theme.selected : space.hovered ? Theme.hover : Theme.card
+                    border.width: space.index === root.moveTo ? Metrics.focusWidth : 0
+                    border.color: Theme.accent
 
                     Behavior on color {
                         Tint {}
@@ -156,6 +167,10 @@ Item {
                     icon: modelData.icon
                     title: modelData.title
                     focused: index === root.selected
+                    // The window that the user moves is small and dim, so the target shows.
+                    readonly property bool moving: index === root.selected && (root.moveTo >= 0 || root.zoneAt >= 0)
+                    opacity: moving ? 0.55 : 1
+                    scale: moving ? 0.86 : 1
                     buttons: width > 220
 
                     Behavior on x {
@@ -182,6 +197,24 @@ Item {
                     TapHandler {
                         onTapped: root.selected = frame.index
                     }
+                }
+            }
+
+            // The zones of the layout, while the user moves a window in the snapping mode.
+            Repeater {
+                model: root.zoneAt >= 0 ? root._windows : []
+
+                ZoneFrame {
+                    required property var modelData
+                    required property int index
+
+                    x: modelData.x * screen.width + root._gap / 2
+                    y: modelData.y * screen.height + root._gap / 2
+                    width: modelData.w * screen.width - root._gap
+                    height: modelData.h * screen.height - root._gap
+                    radius: Metrics.radiusControl
+                    label: index + 1
+                    active: index === root.zoneAt
                 }
             }
         }
