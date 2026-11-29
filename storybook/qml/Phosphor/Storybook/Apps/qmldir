@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
 module Phosphor.Storybook.Apps
+singleton ReleaseSamples 1.0 ReleaseSamples.qml
 FacetSettings 1.0 FacetSettings.qml
 PzDialog 1.0 PzDialog.qml
 SettingsWindow 1.0 SettingsWindow.qml

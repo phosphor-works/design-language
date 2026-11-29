@@ -6,7 +6,8 @@ import QtQuick.Controls
 import Phosphor.Design
 
 // The page about Facet: its version, the modules that it has and where to get help. A module has
-// the settings of one app. The variant "stopped" shows a module that stopped Facet at its last
+// the settings of one app. The variant "update" shows an app that has a new release: the badge
+// is at the release notes and at the module. The variant "stopped" shows a module that stopped Facet at its last
 // start. The variant "refused" shows a module that is for a different version of Facet.
 Column {
     id: root
@@ -72,12 +73,6 @@ Column {
                 Chip {
                     text: "1.0.0"
                 }
-
-                Chip {
-                    visible: root.variant === "update"
-                    text: "New in this version"
-                    tone: "accent"
-                }
             }
         }
     }
@@ -119,6 +114,12 @@ Column {
                             Accessible.name: "Try " + part.modelData.text + " again"
                         }
 
+                        // A release of this app that the user did not see.
+                        Badge {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: root.variant === "update" && part.index < 2
+                        }
+
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !part.faulty
@@ -157,13 +158,26 @@ Column {
             ]
 
             SettingRow {
+                id: link
+
+                required property int index
                 required property var modelData
 
                 text: modelData.text
 
-                Button {
-                    text: parent.parent.modelData.action
-                    Accessible.name: parent.parent.modelData.text
+                Row {
+                    spacing: Metrics.space10
+
+                    // The release notes have a release that the user did not see.
+                    Badge {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.variant === "update" && link.index === 0
+                    }
+
+                    Button {
+                        text: link.modelData.action
+                        Accessible.name: link.modelData.text
+                    }
                 }
             }
         }
