@@ -77,4 +77,15 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "Two apps play: the user selects the app that the panel shows"
+
+        PanelFrame {
+            MediaPanel {
+                players: ["Music", "Firefox"]
+                player: "Music"
+            }
+        }
+    }
 }

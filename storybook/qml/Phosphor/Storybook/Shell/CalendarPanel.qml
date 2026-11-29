@@ -16,6 +16,8 @@ Column {
     property int month: today.getMonth()
     // Each event: { date, time, title }.
     property var events: []
+    // The desktop has no calendar account. The panel then has one button that adds one.
+    property bool connected: true
 
     readonly property bool _onToday: year === today.getFullYear() && month === today.getMonth()
     readonly property var _agenda: events.filter(event => event.date.toDateString() === selected.toDateString())
@@ -70,9 +72,16 @@ Column {
         onPicked: date => root.selected = date
     }
 
+    Button {
+        visible: !root.connected
+        flat: true
+        icon.name: "plus"
+        text: "Add a calendar"
+    }
+
     Column {
         width: grid.width
-        visible: root._agenda.length > 0
+        visible: root._agenda.length > 0 && root.connected
 
         Repeater {
             model: root._agenda

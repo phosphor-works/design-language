@@ -26,7 +26,9 @@ Surface {
     property string user: "maya"
     property var accounts: ["maya"] // the accounts that can approve the request
     property string method: "password" // password, or code
-    property string phase: "prompt" // prompt, accounts, checking, error, done, unavailable
+    // prompt, starting, accounts, checking, error, failed, done, unavailable
+    property string phase: "prompt"
+    property bool capsLock: false
     property bool showDetails: false
     property var details: [["Action", "org.kde.ktexteditor.katetextbuffer.save"], ["Vendor", "KDE"]]
 
@@ -205,7 +207,7 @@ Surface {
         Row {
             width: root._inner
             spacing: Metrics.gap
-            visible: !root._choosing && root.phase !== "unavailable"
+            visible: !root._choosing && root.phase !== "unavailable" && root.phase !== "failed"
 
             // With more than one account, the plate is a button that opens the list.
             T.AbstractButton {
@@ -247,8 +249,19 @@ Surface {
                 echoMode: root.method === "code" ? TextInput.Normal : TextInput.Password
                 inputMethodHints: root.method === "code" ? Qt.ImhDigitsOnly : Qt.ImhNone
                 font.family: root.method === "code" ? Metrics.fontMono : Metrics.fontUi
-                enabled: root.phase !== "checking"
+                enabled: root.phase !== "checking" && root.phase !== "starting"
+                rightPadding: root.capsLock ? Metrics.space12 + Metrics.iconSize + Metrics.space8 : Metrics.space12
                 onAccepted: root.accepted(text)
+
+                // Caps Lock changes what the user types, so the field shows it.
+                Icon {
+                    anchors.right: parent.right
+                    anchors.rightMargin: Metrics.space12
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.capsLock
+                    name: "capsLock"
+                    color: Theme.warning
+                }
 
                 transform: Translate {
                     x: root._shake
@@ -272,7 +285,7 @@ Surface {
         // The service that checks a password does not answer. The dialog can only try again.
         Row {
             spacing: Metrics.iconGap
-            visible: root.phase === "unavailable"
+            visible: root.phase === "unavailable" || root.phase === "failed"
 
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
@@ -281,7 +294,7 @@ Surface {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "The authentication service does not answer"
+                text: root.phase === "failed" ? "The password was wrong 3 times" : "The authentication service does not answer"
                 color: Theme.text
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textBody
@@ -295,11 +308,11 @@ Surface {
 
             Spinner {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.phase === "checking"
+                visible: root.phase === "checking" || root.phase === "starting"
             }
             Button {
                 flat: true
-                text: "Cancel"
+                text: root.phase === "failed" ? "Close" : "Cancel"
                 onClicked: root.cancelled()
             }
             Button {
@@ -310,9 +323,9 @@ Surface {
             }
             Button {
                 highlighted: true
-                visible: root.phase !== "unavailable"
+                visible: root.phase !== "unavailable" && root.phase !== "failed"
                 text: "Authenticate"
-                enabled: root.phase !== "checking" && !root._choosing && field.length > 0
+                enabled: root.phase !== "checking" && root.phase !== "starting" && !root._choosing && field.length > 0
                 onClicked: root.accepted(field.text)
             }
         }

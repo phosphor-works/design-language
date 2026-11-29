@@ -220,6 +220,41 @@ Column {
         }
     }
 
+    // The icons of the status chip, in their order. A switch takes an icon out of the chip.
+    SettingSection {
+        width: Math.min(parent.width, Metrics.pageWidth)
+        visible: root.part === "right"
+        text: "Status"
+
+        SettingGroup {
+            width: parent.width
+
+            Repeater {
+                model: ["Network", "Bluetooth", "Sound", "Battery"]
+
+                SettingRow {
+                    required property string modelData
+                    required property int index
+
+                    text: modelData
+
+                    Switch {
+                        checked: parent.parent.index !== 1
+                        Accessible.name: parent.parent.modelData + " in the status chip"
+                    }
+                }
+            }
+
+            SettingRow {
+                text: "Percent of the battery"
+
+                Switch {
+                    Accessible.name: "Percent of the battery"
+                }
+            }
+        }
+    }
+
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
         visible: root.part === "right"

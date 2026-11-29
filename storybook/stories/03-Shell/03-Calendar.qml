@@ -60,4 +60,15 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "No calendar account: one button adds one"
+
+        PanelFrame {
+            CalendarPanel {
+                today: new Date(2026, 8, 12)
+                connected: false
+            }
+        }
+    }
 }

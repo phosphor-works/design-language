@@ -51,4 +51,45 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "A drive that is almost full has the danger color"
+
+        PanelFrame {
+            StatsPanel {
+                patch: ({
+                        "storage": {
+                            "value": "806 GB",
+                            "level": 0.96,
+                            "alert": true
+                        }
+                    })
+            }
+        }
+    }
+
+    Variant {
+        name: "A computer with no graphics card has no row for it"
+
+        PanelFrame {
+            StatsPanel {
+                without: ["gpu"]
+            }
+        }
+    }
+
+    Variant {
+        name: "No network connection"
+
+        PanelFrame {
+            StatsPanel {
+                patch: ({
+                        "network": {
+                            "value": "0 MB/s",
+                            "history": [0.3, 0.2, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                        }
+                    })
+            }
+        }
+    }
 }

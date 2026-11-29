@@ -17,6 +17,8 @@ Item {
 
     property string open // the app whose menu shows
     property string submenu // the entry of that menu whose entries show
+    // The app sends its menu: "loading", "failed" or "empty". No text shows the menu.
+    property string menuState
     property bool expanded: false
     property int limit: 9 // the cells of the grid before the user opens it
     // Each app: { icon, name, attention, pinned, menu }. A menu entry is [icon, name], or
@@ -271,7 +273,41 @@ Item {
         }
 
         Entries {
-            entries: root._app ? root._app.menu : []
+            visible: root.menuState === ""
+            entries: root._app && root.menuState === "" ? root._app.menu : []
+        }
+
+        Item {
+            width: root._inner
+            height: Metrics.rowHeight
+            visible: root.menuState === "loading" || root.menuState === "empty"
+
+            Spinner {
+                anchors.centerIn: parent
+                visible: root.menuState === "loading"
+                size: Metrics.iconLarge
+            }
+
+            // The app has no action.
+            Icon {
+                anchors.centerIn: parent
+                visible: root.menuState === "empty"
+                name: "more"
+                size: Metrics.iconLarge
+                color: Theme.muted
+                opacity: 0.5
+            }
+        }
+
+        InlineMessage {
+            width: root._inner
+            visible: root.menuState === "failed"
+            kind: "error"
+            text: "The app did not send its menu."
+
+            Button {
+                text: "Try again"
+            }
         }
 
         Item {
