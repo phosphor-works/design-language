@@ -6,11 +6,12 @@ import QtQuick.Controls
 import Phosphor.Design
 
 // A table of shortcuts, with a search and a filter. The content is Shortcuts: one page for the
-// shortcuts of the three placement modes and of the workspaces.
+// shortcuts of each app that has a module. The filter has one part for each subject.
 Column {
     id: root
 
     property string variant
+    property var modules: ["placement", "plasmazones"]
 
     readonly property var groups: [
         {
@@ -57,7 +58,17 @@ Column {
                     "value": "workspaces",
                     "text": "Workspaces"
                 }
-            ]
+            ].concat(root.modules.includes("lambent") ? [
+                {
+                    "value": "shell",
+                    "text": "Shell"
+                }
+            ] : []).concat(root.modules.includes("afterglow") ? [
+                {
+                    "value": "terminal",
+                    "text": "Terminal"
+                }
+            ] : [])
             value: "all"
         }
     }

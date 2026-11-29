@@ -71,27 +71,17 @@ Story {
     }
 
     Variant {
-        name: "Narrow, with no filter, and kinds of its own"
+        name: "Narrow, with no filter. A highlight with no kind has no word at its left."
 
         ReleaseNotes {
             width: 320
             height: 240
             filterVisible: false
-            kinds: [
-                {
-                    "id": "added",
-                    "text": "Added"
-                },
-                {
-                    "id": "removed",
-                    "text": "Removed"
-                }
-            ]
             releases: [
                 {
                     "version": "0.9.2",
                     "date": "2026-11-20",
-                    "highlights": ["Added: Each part of the bar has a largest width", "Removed: The old socket name", "A highlight with no kind"]
+                    "highlights": ["New: Each part of the bar has a largest width", "Changed: The old socket name is not in use", "A highlight with no kind"]
                 }
             ]
         }

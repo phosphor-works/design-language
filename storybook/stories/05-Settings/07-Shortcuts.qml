@@ -32,4 +32,13 @@ Story {
             variant: "conflict"
         }
     }
+
+    Variant {
+        name: "On the Phosphor desktop: the shortcuts of the shell and of the terminal are in the same table"
+
+        FacetSettings {
+            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            page: "shortcuts"
+        }
+    }
 }

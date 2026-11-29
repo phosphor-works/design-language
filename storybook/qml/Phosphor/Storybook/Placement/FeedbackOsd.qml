@@ -8,12 +8,12 @@ import Phosphor.Design
 //
 // "zone" is a small picture of the layout with the zones of the result, and their name. "level" is
 // a value with a range, as a meter and its number. "state" is a setting of the window that is on
-// or off. "done" is an action that has no value. "refused" is the reason why the key did nothing.
-// "failed" is an action that the app did not complete.
+// or off. "refused" is the reason why the key did nothing. "failed" is an action that the app did
+// not complete. An action whose result the screen shows has no display.
 Osd {
     id: root
 
-    property string form: "done"
+    property string form: "refused"
     property var zones: PlacementSamples.layout("main").zones
     property var selected: []
     property real value: 0
