@@ -71,4 +71,38 @@ Story {
             battery: 14
         }
     }
+
+    Variant {
+        name: "The power menu. It has no Lock and no Log out."
+
+        LockScreen {
+            width: 760
+            height: 470
+            now: new Date(2026, 8, 12, 10, 24)
+            power: true
+        }
+    }
+
+    Variant {
+        name: "The password is correct, and the screen opens"
+
+        LockScreen {
+            width: 760
+            height: 470
+            now: new Date(2026, 8, 12, 10, 24)
+            phase: "open"
+        }
+    }
+
+    Variant {
+        name: "The senders are hidden: only the number of notifications shows"
+
+        LockScreen {
+            width: 760
+            height: 470
+            now: new Date(2026, 8, 12, 10, 24)
+            layout: "split"
+            notifications: 5
+        }
+    }
 }
