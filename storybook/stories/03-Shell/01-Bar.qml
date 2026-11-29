@@ -6,8 +6,8 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Shell
 
-// The bar in the states that the desktop scene does not show. They are a bar at the bottom edge,
-// the chip of the app that has the focus, a bar that is not wide, and more widgets than it holds.
+// The bar in the states that the desktop scene does not show. The bar is at the bottom edge. It
+// has a chip for the app that has the focus. It is not wide. It has more widgets than it holds.
 Story {
     Variant {
         name: "At the bottom edge: a panel opens above the bar"
