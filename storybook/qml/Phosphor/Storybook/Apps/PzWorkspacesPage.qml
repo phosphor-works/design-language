@@ -7,11 +7,15 @@ import Phosphor.Design
 
 // The workspaces. The second tab has a list of workspaces with names. A row has the name, the
 // screen and the shortcut of one workspace, and the user moves a row by its handle.
+//
+// The page belongs to the placement module. On Plasma, the module of PlasmaZones adds the section
+// for KWin to it. The variant "broken" shows that section when it did not load.
 Column {
     id: root
 
     property string variant
     property string tab
+    property var modules: ["placement", "plasmazones"]
 
     readonly property bool named: tab === "Named workspaces"
     readonly property var workspaces: variant === "empty" ? [] : [
@@ -76,6 +80,48 @@ Column {
                     }
                 ]
                 value: "stop"
+            }
+        }
+    }
+
+    SettingSection {
+        width: Math.min(parent.width, Metrics.pageWidth)
+        visible: !root.named && root.modules.includes("plasmazones")
+        text: "KWin"
+        source: "PlasmaZones"
+
+        SettingGroup {
+            width: parent.width
+            visible: root.variant !== "broken"
+
+            SettingRow {
+                text: "Replace the desktop shortcuts of KWin"
+
+                Switch {
+                    checked: true
+                    Accessible.name: "Replace the desktop shortcuts of KWin"
+                }
+            }
+
+            SettingRow {
+                text: "KWin gives each screen its own desktops"
+
+                Button {
+                    text: "Turn on"
+                    Accessible.name: "Turn on the desktops of KWin for each screen"
+                }
+            }
+        }
+
+        // The other sections of the page work when one section does not load.
+        InlineMessage {
+            width: parent.width
+            visible: root.variant === "broken"
+            kind: "error"
+            text: "These settings did not load."
+
+            Button {
+                text: "Try again"
             }
         }
     }

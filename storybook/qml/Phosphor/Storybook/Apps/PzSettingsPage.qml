@@ -7,11 +7,16 @@ import Phosphor.Design
 
 // A page of settings that has only rows: the most common kind of page. `page` selects the
 // rows. Each row has a name and one control, and the kind of the control is `kind`.
+//
+// A section with a `module` shows only when Facet has that module. A section with a `source` is
+// from a different app than the page, and its heading shows the name of that app.
 Column {
     id: root
 
     property string page
     property string variant
+    property string tab
+    property var modules: ["placement", "plasmazones"]
 
     readonly property var selector: [
         {
@@ -460,6 +465,8 @@ Column {
                 },
                 {
                     "text": "Graphics",
+                    "module": "plasmazones",
+                    "source": "PlasmaZones",
                     "rows": [
                         {
                             "kind": "combo",
@@ -550,7 +557,8 @@ Column {
                 }
             ]
         })
-    readonly property var sections: pages[page] ?? []
+    property var content: pages[page] ?? []
+    readonly property var sections: content.filter(part => part.module === undefined || modules.includes(part.module))
 
     spacing: Metrics.gapSection
 
@@ -561,50 +569,63 @@ Column {
             id: section
 
             required property var modelData
+            readonly property bool named: (modelData.text ?? "") !== ""
 
             width: Math.min(root.width, Metrics.pageWidth)
-            spacing: Metrics.space8
 
-            Text {
-                visible: text !== ""
+            SettingSection {
+                width: parent.width
+                visible: section.named
                 text: section.modelData.text ?? ""
-                color: Theme.text
-                font.family: Metrics.fontUi
-                font.pixelSize: Metrics.textRow
-                font.weight: Metrics.weightStrong
+                source: section.modelData.source ?? ""
+
+                SettingGroup {
+                    width: parent.width
+
+                    Repeater {
+                        model: section.named ? section.modelData.rows : []
+                        delegate: rowDelegate
+                    }
+                }
             }
 
             SettingGroup {
                 width: parent.width
+                visible: !section.named
 
                 Repeater {
-                    model: section.modelData.rows
-
-                    SettingRow {
-                        id: row
-
-                        required property var modelData
-
-                        text: modelData.text
-
-                        Loader {
-                            readonly property var spec: row.modelData
-
-                            sourceComponent: ({
-                                    "switch": switchControl,
-                                    "slider": sliderControl,
-                                    "spin": spinControl,
-                                    "combo": comboControl,
-                                    "segmented": segmentedControl,
-                                    "color": colorControl,
-                                    "triggers": triggersControl,
-                                    "shortcut": shortcutControl,
-                                    "button": buttonControl,
-                                    "curve": curveControl
-                                })[row.modelData.kind]
-                        }
-                    }
+                    model: section.named ? [] : section.modelData.rows
+                    delegate: rowDelegate
                 }
+            }
+        }
+    }
+
+    Component {
+        id: rowDelegate
+
+        SettingRow {
+            id: row
+
+            required property var modelData
+
+            text: modelData.text
+
+            Loader {
+                readonly property var spec: row.modelData
+
+                sourceComponent: ({
+                        "switch": switchControl,
+                        "slider": sliderControl,
+                        "spin": spinControl,
+                        "combo": comboControl,
+                        "segmented": segmentedControl,
+                        "color": colorControl,
+                        "triggers": triggersControl,
+                        "shortcut": shortcutControl,
+                        "button": buttonControl,
+                        "curve": curveControl
+                    })[row.modelData.kind]
             }
         }
     }

@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "A bezier curve. The user moves the two handles."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "animations-transitions"
             dialog: "curve"
         }
@@ -18,7 +18,7 @@ Story {
     Variant {
         name: "A spring. The graph has no handles, and the two sliders change it."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "animations-transitions"
             dialog: "curve"
             dialogVariant: "spring"
@@ -28,7 +28,7 @@ Story {
     Variant {
         name: "An elastic curve"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "animations-transitions"
             dialog: "curve"
             dialogVariant: "elastic"

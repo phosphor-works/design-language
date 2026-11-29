@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The saved profiles, and the changes of the selected profile"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "profiles"
         }
     }

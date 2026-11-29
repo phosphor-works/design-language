@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "An order for each placement mode, on one page"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "priority"
         }
     }

@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The font dialog"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "overlays"
             dialog: "picker"
             dialogVariant: "font"
@@ -19,7 +19,7 @@ Story {
     Variant {
         name: "The window dialog, for a rule"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "rules"
             dialog: "picker"
             dialogVariant: "window"
@@ -29,7 +29,7 @@ Story {
     Variant {
         name: "A new layout, from a template"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-layouts"
             dialog: "picker"
             dialogVariant: "layout"
@@ -39,7 +39,7 @@ Story {
     Variant {
         name: "The changes that a profile makes"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "profiles"
             dialog: "picker"
             dialogVariant: "differences"

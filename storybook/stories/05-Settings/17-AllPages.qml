@@ -11,7 +11,7 @@ Story {
     Variant {
         name: "Snapping, Zone overlay"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-overlay"
         }
     }
@@ -19,7 +19,7 @@ Story {
     Variant {
         name: "Snapping, Zone selector"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-selector"
         }
     }
@@ -27,7 +27,7 @@ Story {
     Variant {
         name: "Snapping, Windows"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-windows"
         }
     }
@@ -35,7 +35,7 @@ Story {
     Variant {
         name: "Tiling, Algorithms"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "tiling-algorithms"
         }
     }
@@ -43,7 +43,7 @@ Story {
     Variant {
         name: "Tiling, Windows"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "tiling-windows"
         }
     }
@@ -51,7 +51,7 @@ Story {
     Variant {
         name: "Scrolling, General"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "scrolling-general"
         }
     }
@@ -59,7 +59,7 @@ Story {
     Variant {
         name: "Scrolling, Columns"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "scrolling-columns"
         }
     }
@@ -67,7 +67,7 @@ Story {
     Variant {
         name: "Scrolling, Tabs"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "scrolling-tabs"
         }
     }
@@ -75,7 +75,7 @@ Story {
     Variant {
         name: "Scrolling, Windows"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "scrolling-windows"
         }
     }
@@ -83,7 +83,7 @@ Story {
     Variant {
         name: "Animations, General"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "animations-general"
         }
     }
@@ -91,23 +91,23 @@ Story {
     Variant {
         name: "Animations, Motion"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "animations-motion"
         }
     }
 
     Variant {
-        name: "General"
+        name: "General, with the graphics section of PlasmaZones"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "general"
         }
     }
 
     Variant {
-        name: "Editor"
+        name: "Layout editor"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "editor"
         }
     }

@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The layers of a surface. One layer is open and shows its parameters and the preview."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "surfaces"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "A different group of parameters. A locked parameter keeps its value."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "surfaces"
             variant: "colors"
             dirty: true
@@ -27,7 +27,7 @@ Story {
     Variant {
         name: "A preset with a changed value"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "surfaces"
             variant: "changed"
         }
@@ -36,7 +36,7 @@ Story {
     Variant {
         name: "Each layer closed"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "surfaces"
             variant: "closed"
         }
@@ -45,7 +45,7 @@ Story {
     Variant {
         name: "A surface with no layer"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "surfaces"
             tab: "Popups"
             variant: "empty"

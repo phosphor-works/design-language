@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The list, and the editor of the selected rule"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "rules"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "A question before a rule goes away"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "rules"
             variant: "delete"
         }
@@ -26,7 +26,7 @@ Story {
     Variant {
         name: "No rules"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "rules"
             variant: "empty"
         }
