@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "A row for each event. One row is open."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "animations-transitions"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "The second tab, with each row closed"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "animations-transitions"
             tab: "Overlays"
             variant: "closed"

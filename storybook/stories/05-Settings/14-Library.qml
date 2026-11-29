@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The packs of one kind, in groups"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "library"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "One pack: what it is, its parameters and the preview"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "library"
             dialog: "pack"
         }
@@ -26,7 +26,7 @@ Story {
     Variant {
         name: "A preview that the app cannot show"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "library"
             dialog: "pack"
             dialogVariant: "error"
@@ -36,7 +36,7 @@ Story {
     Variant {
         name: "A search with no result"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "library"
             tab: "Overlays"
             variant: "empty"
@@ -46,7 +46,7 @@ Story {
     Variant {
         name: "The curves. A curve of the user has a delete button."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "library"
             tab: "Curves"
         }
@@ -55,7 +55,7 @@ Story {
     Variant {
         name: "The sets"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "library"
             tab: "Sets"
         }

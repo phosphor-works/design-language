@@ -5,19 +5,48 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
+// The sidebar of Facet. Each app adds its pages as a module, and the list is in the order of
+// subjects, not of apps. A heading names each subject.
 Story {
     Variant {
-        name: "The top list. A row with an arrow has a list of its own."
+        name: "On Plasma: the placement pages and the pages of PlasmaZones"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "library"
+        }
+    }
+
+    Variant {
+        name: "On the Phosphor desktop: Phosphor, Lambent and the terminal add their pages"
+
+        FacetSettings {
+            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            page: "style"
+        }
+    }
+
+    Variant {
+        name: "The list scrolls to the current page"
+
+        FacetSettings {
+            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            page: "pointer"
+        }
+    }
+
+    Variant {
+        name: "An app that is one subject has one row, and a list of its own"
+
+        FacetSettings {
+            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            page: "terminal-font"
         }
     }
 
     Variant {
         name: "The list of Animations. Transitions has a tab for each surface."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "animations-transitions"
             tab: "Desktop"
             variant: "closed"
@@ -25,9 +54,10 @@ Story {
     }
 
     Variant {
-        name: "A search shows the pages of each list"
+        name: "A search shows the pages of each list, below the heading of their subject"
 
-        PlasmaZonesSettings {
+        FacetSettings {
+            modules: ["placement", "phosphor", "lambent", "afterglow"]
             page: "snapping-general"
             filter: "windows"
         }

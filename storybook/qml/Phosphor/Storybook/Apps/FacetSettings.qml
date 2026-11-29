@@ -6,12 +6,18 @@ import QtQuick.Controls
 import Phosphor.Design
 import Phosphor.Storybook
 
-// The settings window of PlasmaZones in the Phosphor design language. It is a mockup: the values
-// are fixed and no control changes a real setting. It shows the navigation tree of
-// phosphor-works/workspace#96 and one page for each kind of page that the app has.
+// The window of Facet, the one settings app of the Phosphor suite, in the Phosphor design language.
+// It is a mockup: the values are fixed and no control changes a real setting. It shows the
+// navigation tree of phosphor-works/workspace#96 and one page for each kind of page.
 //
-// The sidebar has two levels at most. A parent with an arrow shows a list of its own. A page that
-// has parts shows them as tabs below its name.
+// Each app adds its settings as a module. `modules` is the set of modules that the mockup has, so a
+// story shows the window of one desktop. Plasma has "placement" and "plasmazones". The Phosphor
+// desktop has "placement", "phosphor" and "lambent". "afterglow" is the terminal, on each of them.
+//
+// The sidebar is in the order of subjects, not of apps. A heading names each subject, and a heading
+// with no page does not show. The list has two levels at most: a parent with an arrow shows a list
+// of its own. A page that has parts shows them as tabs below its name. A module can add a tab to
+// the page of a different module, and a section to it.
 WindowFrame {
     id: root
 
@@ -24,25 +30,48 @@ WindowFrame {
     // The dialog on top of the page: "curve", "pack" or "picker", or no text for no dialog. `dialogVariant` goes to it.
     property string dialog
     property string dialogVariant
+    property var modules: ["placement", "plasmazones"]
+    // "stopped" shows the message for a host that does not run.
+    property string host
+    // The state of the module of the current page: "loading", "stopped" or "refused". No text
+    // shows the page.
+    property string moduleState
 
-    readonly property var nav: [
+    readonly property var moduleNames: ({
+            "placement": "Window placement",
+            "plasmazones": "PlasmaZones",
+            "phosphor": "Phosphor",
+            "lambent": "Lambent",
+            "afterglow": "Afterglow"
+        })
+
+    readonly property var tree: [
+        {
+            "heading": true,
+            "text": "Window management"
+        },
+        {
+            "id": "general",
+            "text": "General",
+            "icon": "tune",
+            "module": "placement"
+        },
         {
             "id": "screens",
             "text": "Screens",
             "icon": "screen",
-            "tabs": ["Overview", "Virtual screens"]
-        },
-        {
-            "id": "profiles",
-            "text": "Profiles",
-            "icon": "user"
-        },
-        {
-            "divider": true
+            "module": "placement",
+            "tabs": ["Overview", "Virtual screens",
+                {
+                    "text": "Size and position",
+                    "module": "phosphor"
+                }
+            ]
         },
         {
             "text": "Snapping",
             "icon": "zones",
+            "module": "placement",
             "drill": true,
             "children": [
                 {
@@ -68,13 +97,14 @@ WindowFrame {
                 {
                     "id": "snapping-windows",
                     "text": "Windows",
-                    "icon": "terminal"
+                    "icon": "maximize"
                 }
             ]
         },
         {
             "text": "Tiling",
             "icon": "tiling",
+            "module": "placement",
             "drill": true,
             "children": [
                 {
@@ -90,13 +120,14 @@ WindowFrame {
                 {
                     "id": "tiling-windows",
                     "text": "Windows",
-                    "icon": "terminal"
+                    "icon": "maximize"
                 }
             ]
         },
         {
             "text": "Scrolling",
             "icon": "scrolling",
+            "module": "placement",
             "drill": true,
             "children": [
                 {
@@ -122,7 +153,7 @@ WindowFrame {
                 {
                     "id": "scrolling-windows",
                     "text": "Windows",
-                    "icon": "terminal"
+                    "icon": "maximize"
                 },
                 {
                     "id": "scrolling-selector",
@@ -135,31 +166,74 @@ WindowFrame {
             "id": "workspaces",
             "text": "Workspaces",
             "icon": "tray",
+            "module": "placement",
             "tabs": ["Behavior", "Named workspaces"]
         },
         {
-            "divider": true
+            "id": "rules",
+            "text": "Rules",
+            "icon": "edit",
+            "module": "placement"
+        },
+        {
+            "id": "priority",
+            "text": "Priority",
+            "icon": "tune",
+            "module": "placement"
+        },
+        {
+            "id": "profiles",
+            "text": "Profiles",
+            "icon": "user",
+            "module": "placement"
+        },
+        {
+            "id": "editor",
+            "text": "Layout editor",
+            "icon": "edit",
+            "module": "plasmazones"
+        },
+        {
+            "heading": true,
+            "text": "Appearance"
+        },
+        {
+            "id": "wallpaper",
+            "text": "Wallpaper",
+            "icon": "image",
+            "module": "lambent"
+        },
+        {
+            "id": "style",
+            "text": "Style",
+            "icon": "sun",
+            "module": "lambent",
+            "tabs": ["Look", "Presets"]
         },
         {
             "id": "windows",
             "text": "Windows",
-            "icon": "terminal"
+            "icon": "maximize",
+            "module": "placement"
         },
         {
             "id": "surfaces",
             "text": "Surfaces",
             "icon": "image",
+            "module": "placement",
             "tabs": ["Windows", "OSDs", "Popups", "Shell", "Pointer"]
         },
         {
             "id": "overlays",
             "text": "Overlays",
             "icon": "drop",
+            "module": "placement",
             "tabs": ["Look", "Layouts"]
         },
         {
             "text": "Animations",
             "icon": "play",
+            "module": "placement",
             "drill": true,
             "children": [
                 {
@@ -185,38 +259,119 @@ WindowFrame {
             "id": "library",
             "text": "Library",
             "icon": "folder",
+            "module": "placement",
             "tabs": ["Effects", "Decorations", "Overlays", "Curves", "Sets"]
         },
         {
-            "divider": true
+            "heading": true,
+            "text": "Desktop"
+        },
+        {
+            "id": "bar",
+            "text": "Bar",
+            "icon": "bar",
+            "module": "lambent"
+        },
+        {
+            "id": "notifications",
+            "text": "Notifications",
+            "icon": "bell",
+            "module": "lambent"
+        },
+        {
+            "id": "lock-screen",
+            "text": "Lock screen",
+            "icon": "lock",
+            "module": "lambent"
+        },
+        {
+            "id": "night-light",
+            "text": "Night light",
+            "icon": "moon",
+            "module": "lambent"
+        },
+        {
+            "heading": true,
+            "text": "Input"
         },
         {
             "id": "shortcuts",
             "text": "Shortcuts",
-            "icon": "keyboard"
+            "icon": "key",
+            "module": "placement"
         },
         {
-            "id": "priority",
-            "text": "Priority",
-            "icon": "tune"
+            "id": "keyboard",
+            "text": "Keyboard",
+            "icon": "keyboard",
+            "module": "phosphor"
         },
         {
-            "id": "rules",
-            "text": "Rules",
-            "icon": "edit"
+            "id": "pointer",
+            "text": "Pointer",
+            "icon": "mouse",
+            "module": "phosphor"
         },
         {
-            "divider": true
+            "heading": true,
+            "text": "Apps"
         },
         {
-            "id": "general",
-            "text": "General",
-            "icon": "tune"
+            "text": "Terminal",
+            "icon": "terminal",
+            "module": "afterglow",
+            "drill": true,
+            "children": [
+                {
+                    "id": "terminal-font",
+                    "text": "Font",
+                    "icon": "edit"
+                },
+                {
+                    "id": "terminal-colors",
+                    "text": "Colors",
+                    "icon": "drop"
+                },
+                {
+                    "id": "terminal-window",
+                    "text": "Window",
+                    "icon": "maximize"
+                },
+                {
+                    "id": "terminal-behavior",
+                    "text": "Behavior",
+                    "icon": "tune"
+                },
+                {
+                    "id": "terminal-keys",
+                    "text": "Keys",
+                    "icon": "key"
+                },
+                {
+                    "id": "terminal-mouse",
+                    "text": "Mouse",
+                    "icon": "mouse"
+                },
+                {
+                    "id": "terminal-links",
+                    "text": "Links",
+                    "icon": "globe"
+                },
+                {
+                    "id": "terminal-notifications",
+                    "text": "Notifications",
+                    "icon": "bell"
+                },
+                {
+                    "id": "terminal-quick",
+                    "text": "Quick terminal",
+                    "icon": "terminal"
+                }
+            ]
         },
         {
-            "id": "editor",
-            "text": "Editor",
-            "icon": "edit"
+            "heading": true,
+            "text": "System"
         },
         {
             "id": "about",
@@ -224,8 +379,27 @@ WindowFrame {
             "icon": "info"
         }
     ]
+    // The entries of the modules that the mockup has.
+    readonly property var nav: _only(tree)
 
-    // The entry of the current page, with `parent` set to the name of its drill parent.
+    function _has(entry: var): bool {
+        return entry.module === undefined || modules.includes(entry.module);
+    }
+
+    function _only(entries: var): var {
+        const out = [];
+        for (const entry of entries) {
+            if (!_has(entry))
+                continue;
+            out.push(entry.children === undefined ? entry : Object.assign({}, entry, {
+                "children": _only(entry.children)
+            }));
+        }
+        return out;
+    }
+
+    // The entry of the current page. `parent` is the name of its drill parent, and `module` is the
+    // module that has the page.
     readonly property var entry: {
         for (const item of nav) {
             if (item.id === page)
@@ -233,7 +407,8 @@ WindowFrame {
             for (const child of item.children ?? []) {
                 if (child.id === page)
                     return Object.assign({
-                        "parent": item.text
+                        "parent": item.text,
+                        "module": item.module
                     }, child);
             }
         }
@@ -241,15 +416,16 @@ WindowFrame {
                 "text": ""
             });
     }
-    readonly property var tabs: entry.tabs ?? []
+    readonly property var tabs: (entry.tabs ?? []).filter(part => typeof part === "string" || _has(part)).map(part => typeof part === "string" ? part : part.text)
+    readonly property string moduleName: moduleNames[entry.module ?? ""] ?? "Facet"
     // A task that starts from a page has its own name, after the name of the page.
     readonly property string task: page === "rules" && variant === "wizard" ? "New rule" : ""
     readonly property string currentTab: tab !== "" ? tab : tabs[0] ?? ""
 
     implicitWidth: 1040
-    implicitHeight: 730
+    implicitHeight: 780
     icon: "facet"
-    title: "PlasmaZones"
+    title: "Settings"
     focused: true
 
     Rectangle {
@@ -268,17 +444,48 @@ WindowFrame {
             text: root.filter
         }
 
-        NavList {
+        // The list is longer than the window when many apps add pages, so it scrolls. The current
+        // page stays in view.
+        Flickable {
+            id: listView
+
+            function reveal() {
+                const row = list.currentItem;
+                if (!row || contentHeight <= height)
+                    return;
+                const top = row.mapToItem(list, 0, 0).y;
+                if (top < contentY + Metrics.space24)
+                    contentY = Math.max(0, top - Metrics.space24);
+                else if (top + row.height > contentY + height - Metrics.space24)
+                    contentY = Math.min(contentHeight - height, top + row.height - height + Metrics.space24);
+            }
+
             x: Metrics.space8
             y: search.y + search.height + Metrics.gap
             width: parent.width - 2 * Metrics.space8
             height: parent.height - y - Metrics.space8
-            filter: search.text
-            current: root.page
-            model: root.nav
-            onPicked: id => {
-                root.page = id;
-                root.tab = "";
+            contentHeight: list.height
+            clip: true
+            // The software renderer draws the pictures of the render tests, and it does not clip
+            // an icon. The layer cuts the list at the edge of the view.
+            layer.enabled: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            ScrollBar.vertical: ScrollBar {}
+
+            NavList {
+                id: list
+
+                width: listView.width
+                filter: search.text
+                current: root.page
+                model: root.nav
+                onPicked: id => {
+                    root.page = id;
+                    root.tab = "";
+                }
+                onCurrentItemChanged: Qt.callLater(listView.reveal)
+                onHeightChanged: Qt.callLater(listView.reveal)
             }
         }
     }
@@ -338,15 +545,48 @@ WindowFrame {
             }
         }
 
+        // A module changes the settings file of its host when the host does not run. The host
+        // reads the file when it starts.
+        InlineMessage {
+            id: hostMessage
+
+            x: Metrics.pageMargin
+            y: (tabBar.visible ? tabBar.y + tabBar.height : heading.y + heading.height) + Metrics.space20
+            width: Math.min(pageArea.width - 2 * Metrics.pageMargin, Metrics.pageWidth)
+            visible: root.host === "stopped" && root.moduleState === ""
+            text: "PlasmaZones does not run. It uses the changes when it starts."
+
+            Button {
+                text: "Start"
+            }
+        }
+
         Loader {
             id: body
 
             x: Metrics.pageMargin
-            y: (tabBar.visible ? tabBar.y + tabBar.height : heading.y + heading.height) + Metrics.space20
+            y: hostMessage.visible ? hostMessage.y + hostMessage.height + Metrics.space20 : hostMessage.y
             width: pageArea.width - 2 * Metrics.pageMargin
             height: pageArea.height - y
-            source: ({
-                    "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : "PzScreensPage.qml",
+            source: root.moduleState !== "" ? "" : ({
+                    "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : root.currentTab === "Size and position" ? "FcModulePage.qml" : "PzScreensPage.qml",
+                    "wallpaper": "FcModulePage.qml",
+                    "style": "FcModulePage.qml",
+                    "bar": "FcModulePage.qml",
+                    "notifications": "FcModulePage.qml",
+                    "lock-screen": "FcModulePage.qml",
+                    "night-light": "FcModulePage.qml",
+                    "keyboard": "FcModulePage.qml",
+                    "pointer": "FcModulePage.qml",
+                    "terminal-font": "FcModulePage.qml",
+                    "terminal-colors": "FcModulePage.qml",
+                    "terminal-window": "FcModulePage.qml",
+                    "terminal-behavior": "FcModulePage.qml",
+                    "terminal-keys": "FcModulePage.qml",
+                    "terminal-mouse": "FcModulePage.qml",
+                    "terminal-links": "FcModulePage.qml",
+                    "terminal-notifications": "FcModulePage.qml",
+                    "terminal-quick": "FcModulePage.qml",
                     "tiling-general": "PzTilingPage.qml",
                     "profiles": "PzProfilesPage.qml",
                     "snapping-general": "PzFormPage.qml",
@@ -384,13 +624,43 @@ WindowFrame {
                     item.variant = Qt.binding(() => root.variant);
                 if (item.tab !== undefined)
                     item.tab = Qt.binding(() => root.currentTab);
+                if (item.modules !== undefined)
+                    item.modules = Qt.binding(() => root.modules);
             }
 
             EmptyState {
                 anchors.centerIn: parent
-                visible: body.status !== Loader.Ready
+                visible: body.status !== Loader.Ready && root.moduleState === ""
                 iconName: root.entry.icon ?? ""
                 text: "This page is not in the mockup"
+            }
+
+            // Facet loads a module when the user opens one of its pages.
+            Spinner {
+                anchors.centerIn: parent
+                visible: root.moduleState === "loading"
+                size: 24
+            }
+
+            // A module that stopped Facet at its last start does not load again. The user can
+            // try it one more time.
+            EmptyState {
+                anchors.centerIn: parent
+                visible: root.moduleState === "stopped"
+                iconName: "warning"
+                text: "The settings of %1 stopped at the last start".arg(root.moduleName)
+
+                Button {
+                    text: "Try again"
+                }
+            }
+
+            // A module for a different version of Facet does not load.
+            EmptyState {
+                anchors.centerIn: parent
+                visible: root.moduleState === "refused"
+                iconName: "warning"
+                text: "The settings of %1 are for a newer version of Facet".arg(root.moduleName)
             }
         }
     }

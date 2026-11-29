@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The items, a search, a filter and the two actions"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-layouts"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "A search with no result"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-layouts"
             variant: "empty"
         }
@@ -26,7 +26,7 @@ Story {
     Variant {
         name: "An import"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-layouts"
             variant: "import"
         }

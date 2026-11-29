@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The picture shows the result of the controls below it"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "tiling-general"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "A value that is not the default"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "tiling-general"
             variant: "changed"
             dirty: true

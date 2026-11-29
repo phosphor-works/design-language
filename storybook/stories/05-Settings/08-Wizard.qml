@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The second step of a new rule"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "rules"
             variant: "wizard"
         }

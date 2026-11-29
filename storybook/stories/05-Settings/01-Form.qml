@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "Sections of settings. The sidebar shows the list of Snapping."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-general"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "A value that is not the default, and a change to apply"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-general"
             variant: "changed"
             dirty: true
@@ -27,7 +27,7 @@ Story {
     Variant {
         name: "A message about the state of the page"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "snapping-general"
             variant: "message"
         }

@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "The map shows the layout of each screen. The rows below are for the selected screen."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "screens"
         }
     }

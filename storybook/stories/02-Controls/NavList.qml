@@ -8,6 +8,46 @@ import Phosphor.Storybook
 Story {
     id: story
 
+    readonly property var sections: [
+        {
+            "heading": true,
+            "text": "Window management"
+        },
+        {
+            "id": "screens",
+            "text": "Screens",
+            "icon": "screen"
+        },
+        {
+            "id": "tiling",
+            "text": "Tiling",
+            "icon": "tiling"
+        },
+        {
+            "heading": true,
+            "text": "Appearance"
+        },
+        {
+            "id": "style",
+            "text": "Style",
+            "icon": "sun"
+        },
+        {
+            "id": "library",
+            "text": "Library",
+            "icon": "folder"
+        },
+        {
+            "heading": true,
+            "text": "Input"
+        },
+        {
+            "id": "keyboard",
+            "text": "Keyboard",
+            "icon": "keyboard"
+        }
+    ]
+
     readonly property var pages: [
         {
             "text": "Placement",
@@ -288,6 +328,43 @@ Story {
                 }
             ])
             current: "tiling"
+            onPicked: id => current = id
+        }
+    }
+
+    Variant {
+        name: "Headings name the parts of a long list"
+        surface: true
+
+        NavList {
+            width: 220
+            model: story.sections
+            current: "style"
+            onPicked: id => current = id
+        }
+    }
+
+    Variant {
+        name: "A heading goes away when no page below it shows"
+        surface: true
+
+        NavList {
+            width: 220
+            model: story.sections
+            current: "style"
+            filter: "s"
+            onPicked: id => current = id
+        }
+    }
+
+    Variant {
+        name: "Compact: a line shows where a part starts"
+        surface: true
+
+        NavList {
+            compact: true
+            model: story.sections
+            current: "style"
             onPicked: id => current = id
         }
     }

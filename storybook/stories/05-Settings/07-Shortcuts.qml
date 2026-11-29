@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "One table for the shortcuts of each mode"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "shortcuts"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "A capture, a changed shortcut and a change to apply"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "shortcuts"
             variant: "capture"
             dirty: true
@@ -27,7 +27,7 @@ Story {
     Variant {
         name: "Two actions with the same shortcut"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "shortcuts"
             variant: "conflict"
         }

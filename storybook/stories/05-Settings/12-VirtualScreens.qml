@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "One monitor as two screens. The user moves the divider."
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "screens"
             tab: "Virtual screens"
         }
@@ -18,7 +18,7 @@ Story {
     Variant {
         name: "A grid of four screens, with a change to apply"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "screens"
             tab: "Virtual screens"
             variant: "grid"

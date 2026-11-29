@@ -9,7 +9,7 @@ Story {
     Variant {
         name: "A color from the color scheme, and a section that is off"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "windows"
         }
     }
@@ -17,7 +17,7 @@ Story {
     Variant {
         name: "A picture above the group that changes it"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "overlays"
         }
     }
@@ -25,7 +25,7 @@ Story {
     Variant {
         name: "A layout with an effect of its own"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "overlays"
             tab: "Layouts"
             dirty: true
@@ -35,7 +35,7 @@ Story {
     Variant {
         name: "A list of workspaces with names"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "workspaces"
             tab: "Named workspaces"
         }
@@ -44,7 +44,7 @@ Story {
     Variant {
         name: "No workspace with a name"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "workspaces"
             tab: "Named workspaces"
             variant: "empty"
@@ -54,7 +54,7 @@ Story {
     Variant {
         name: "The first tab of Workspaces"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "workspaces"
         }
     }
@@ -62,7 +62,7 @@ Story {
     Variant {
         name: "About the app"
 
-        PlasmaZonesSettings {
+        FacetSettings {
             page: "about"
             variant: "update"
         }

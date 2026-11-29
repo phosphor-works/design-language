@@ -80,4 +80,27 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "A section that a different app adds to the page"
+
+        SettingSection {
+            width: 560
+            text: "KWin"
+            source: "PlasmaZones"
+
+            SettingGroup {
+                width: parent.width
+
+                SettingRow {
+                    text: "Replace the desktop shortcuts of KWin"
+
+                    Switch {
+                        checked: true
+                        Accessible.name: "Replace the desktop shortcuts of KWin"
+                    }
+                }
+            }
+        }
+    }
 }
