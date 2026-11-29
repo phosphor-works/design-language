@@ -7,8 +7,8 @@ import Phosphor.Design
 
 // The bar, a page of the Lambent module. The picture at the top is the bar with its three parts.
 // The user selects a part, and the list below has the widgets of that part in their order. The
-// settings of the tray, of the status icons and of the system numbers are sections of this page,
-// because they are parts of the bar.
+// tray, the status icons and the system numbers are parts of the bar. Thus their settings are
+// sections of this page.
 Column {
     id: root
 
