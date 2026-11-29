@@ -11,6 +11,10 @@ Item {
     id: root
 
     property string variant
+    property string page
+
+    // The same page shows the layouts, the algorithms and the templates.
+    readonly property string noun: page === "tiling-algorithms" ? "algorithm" : page === "scrolling-templates" ? "template" : "layout"
 
     readonly property var layouts: [
         {
@@ -54,7 +58,7 @@ Item {
 
         SearchField {
             width: 240
-            placeholderText: "Search layouts"
+            placeholderText: "Search " + root.noun + "s"
             text: root.variant === "empty" ? "ultrawide" : ""
         }
 
@@ -95,7 +99,7 @@ Item {
             }
 
             Button {
-                text: "New layout"
+                text: "New " + root.noun
                 highlighted: true
             }
         }
@@ -183,7 +187,7 @@ Item {
         height: 280
         visible: root.variant === "empty"
         iconName: "search"
-        text: "No layout has the name \"ultrawide\""
+        text: "No " + root.noun + " has the name \"ultrawide\""
     }
 
     DropZone {
@@ -191,7 +195,7 @@ Item {
         anchors.topMargin: Metrics.space20
         width: parent.width
         visible: root.variant === "import"
-        text: "Drop a layout file"
+        text: (root.noun === "algorithm" ? "Drop an " : "Drop a ") + root.noun + " file"
 
         Button {
             text: "Browse"

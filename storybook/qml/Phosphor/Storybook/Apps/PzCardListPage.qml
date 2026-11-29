@@ -13,21 +13,38 @@ Column {
 
     property string variant
     property string tab
+    property string page
 
-    readonly property string all: ({
-            "Windows": "All windows",
-            "OSDs": "All OSDs",
-            "Overlays": "All overlays",
-            "Desktop": "All desktop events",
-            "Shell": "All shell surfaces"
-        })[tab] ?? "All events"
-    readonly property var events: ({
-            "Windows": ["Opened", "Closed", "Minimized"],
-            "OSDs": ["Shown", "Emphasized", "Hidden"],
-            "Overlays": ["Zone selector shown", "Zone selector hidden", "Layout picker shown", "Layout picker hidden", "Snap assist shown"],
-            "Desktop": ["Desktop switched", "Peeked at desktop"],
-            "Shell": ["Applet popup shown", "Applet popup hidden"]
-        })[tab] ?? []
+    readonly property bool motion: page === "animations-motion"
+
+    readonly property string all: (motion ? ({
+                "Windows": "All windows",
+                "Dragging": "A dragged window",
+                "Scrolling": "All scrolling events",
+                "Side panels": "All side panels",
+                "Widgets": "All widgets",
+                "Editor": "All editor events"
+            }) : ({
+                "Windows": "All windows",
+                "OSDs": "All OSDs",
+                "Overlays": "All overlays",
+                "Desktop": "All desktop events",
+                "Shell": "All shell surfaces"
+            }))[tab] ?? "All events"
+    readonly property var events: (motion ? ({
+                "Windows": ["Placed", "Released", "Layout switched"],
+                "Dragging": [],
+                "Scrolling": ["Strip scrolled", "Tab switched"],
+                "Side panels": ["Slide in", "Slide out", "Fade in"],
+                "Widgets": ["Hover", "Press", "Toggle on"],
+                "Editor": ["Snap into a zone", "Snap out of a zone", "Resize in a zone"]
+            }) : ({
+                "Windows": ["Opened", "Closed", "Minimized"],
+                "OSDs": ["Shown", "Emphasized", "Hidden"],
+                "Overlays": ["Zone selector shown", "Zone selector hidden", "Layout picker shown"],
+                "Desktop": ["Desktop switched", "Peeked at desktop"],
+                "Shell": ["Applet popup shown", "Applet popup hidden"]
+            }))[tab] ?? []
 
     spacing: Metrics.gapSection
 
@@ -109,6 +126,7 @@ Column {
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
         text: "Events"
+        visible: root.events.length > 0
 
         SettingGroup {
             width: parent.width
