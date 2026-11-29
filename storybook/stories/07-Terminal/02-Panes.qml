@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+import QtQuick
+import Phosphor.Design
+import Phosphor.Storybook
+import Phosphor.Storybook.Apps
+
+// The panes of one tab. The pane that takes the keys is bright and the other panes are dim. A
+// line is between two panes.
+Story {
+    Variant {
+        name: "Two panes. The left pane takes the keys."
+
+        TerminalWindow {
+            implicitWidth: 760
+            implicitHeight: 400
+            focused: true
+            panes: "two"
+        }
+    }
+
+    Variant {
+        name: "Three panes with their names. The edge of a name has the focus color in the pane that takes the keys."
+
+        TerminalWindow {
+            implicitWidth: 760
+            implicitHeight: 400
+            focused: true
+            panes: "three"
+            pane: 1
+            paneTitles: true
+        }
+    }
+}
