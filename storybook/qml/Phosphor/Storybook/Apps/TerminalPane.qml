@@ -1,0 +1,132 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+import QtQuick
+import Phosphor.Design
+
+// One pane of the terminal: the text and the cursor. The text uses the colors of the terminal
+// palette for its own purposes. They are not states of the interface.
+//
+// `active` is the pane that takes the keys. A pane that is not active is dim, so the user sees
+// where the keys go. `title` shows the name of the pane at its top right corner, with the state of
+// its task. `hints` puts a label on each link, for the mode that selects a link with the keyboard.
+Rectangle {
+    id: root
+
+    // Each line is a list of [color name, text]. An empty line is a gap.
+    property var lines: []
+    property bool active: true
+    property string title
+    property string status
+    property string chip
+    property string chipTone: "neutral"
+    property bool hints: false
+
+    color: Theme.surface
+    clip: true
+
+    Column {
+        x: Metrics.padCard
+        y: Metrics.space8
+        spacing: Metrics.space2
+
+        Repeater {
+            model: root.lines
+
+            Row {
+                id: line
+
+                required property var modelData
+                required property int index
+
+                // A positioner does not place an item with a width of 0, so an empty line has a width.
+                width: Math.max(1, implicitWidth)
+                height: Metrics.lineBody
+
+                Repeater {
+                    model: line.modelData
+
+                    Text {
+                        required property var modelData
+
+                        text: modelData[1]
+                        color: Theme[modelData[0]] ?? Theme.text
+                        font.family: Metrics.fontMono
+                        font.pixelSize: Metrics.textBody
+                        font.underline: root.hints && modelData[2] !== undefined
+
+                        // The label of a link. The user types its letters to open the link.
+                        Keycap {
+                            x: -Metrics.space4
+                            y: -Metrics.space2
+                            visible: root.hints && parent.modelData[2] !== undefined
+                            text: parent.modelData[2] ?? ""
+                            lit: true
+                        }
+                    }
+                }
+
+                // The cursor is at the end of the last line.
+                Rectangle {
+                    visible: line.index === root.lines.length - 1
+                    width: Metrics.space8
+                    height: Metrics.lineBody - Metrics.space2
+                    radius: 1
+                    color: Theme.focus
+                    opacity: root.active ? 1 : 0.4
+                }
+            }
+        }
+    }
+
+    // A pane that does not take the keys is dim.
+    Rectangle {
+        anchors.fill: parent
+        visible: !root.active
+        color: Theme.tint(Theme.desktop, 0.45)
+    }
+
+    // The name of the pane. The edge has the focus color when the pane takes the keys.
+    Rectangle {
+        anchors.right: parent.right
+        anchors.rightMargin: Metrics.space8
+        y: Metrics.space6
+        visible: root.title !== ""
+        width: Math.min(label.width + 2 * Metrics.space10, parent.width / 2)
+        height: 24
+        radius: height / 2
+        color: Theme.shellSurface
+        border.width: Metrics.lineWidth
+        border.color: root.active ? Theme.focus : Theme.line
+
+        Row {
+            id: label
+
+            anchors.centerIn: parent
+            spacing: Metrics.space6
+
+            StatusMark {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.status !== ""
+                status: root.status
+            }
+
+            Chip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.chip !== ""
+                text: root.chip
+                tone: root.chipTone
+                scale: 0.86
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.title
+                color: root.active ? Theme.text : Theme.muted
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textLabel
+                font.weight: Metrics.weightStrong
+            }
+        }
+    }
+}
