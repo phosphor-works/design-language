@@ -13,8 +13,11 @@ import Phosphor.Design
 // the last widgets go into one chip, and that chip opens them as a panel.
 //
 // `apps` is the widget for the apps: the apps that the user pinned and the apps that run, in one
-// row of icons. An app is { icon, name, running, focused, attention, windows }. A dim icon is a
-// pinned app that does not run. A dot is an app that runs. The accent pill is the app that has
+// row of icons. An app is { icon, name, running, focused, attention, windows }. The icon of a
+// real app has its own colors, so the row does not tint it. `sample` is the kind of
+// AppIconSample, and `image` is the file of an icon. An icon with no dot is a pinned app that does
+// not run. The row does not make it dim, because a dark icon on a dark bar then goes away. A dot
+// is an app that runs. The accent pill is the app that has
 // the focus, and the badge is an app that needs the user. `appOpen` is the app whose windows the
 // drawer shows. `appsCenter` puts the widget in the center of the bar, and the clock at the left.
 Item {
@@ -86,8 +89,10 @@ Item {
                     required property var modelData
                     readonly property bool isOpen: modelData.name === root.appOpen
 
-                    width: 34
-                    height: 30
+                    readonly property bool colored: modelData.sample !== undefined || modelData.image !== undefined
+
+                    width: 36
+                    height: 32
                     onIsOpenChanged: if (isOpen)
                         root._appItem = app
                     Component.onCompleted: if (isOpen)
@@ -106,17 +111,45 @@ Item {
                     Icon {
                         anchors.centerIn: parent
                         anchors.verticalCenterOffset: app.modelData.running === true ? -2 : 0
+                        visible: !app.colored
                         name: app.modelData.icon
                         size: Metrics.iconSize
                         color: app.modelData.focused === true || app.isOpen ? Theme.accent : app.modelData.running === true ? Theme.text : Theme.muted
                         opacity: app.modelData.running === true ? 1 : 0.7
                     }
 
+                    // The icon of the app, with its own colors and at its full strength.
+                    Item {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: app.modelData.running === true ? -2 : 0
+                        visible: app.colored
+                        width: 22
+                        height: 22
+
+                        AppIconSample {
+                            anchors.fill: parent
+                            visible: app.modelData.sample !== undefined
+                            kind: app.modelData.sample ?? "browser"
+                            size: parent.width
+                        }
+
+                        Image {
+                            anchors.fill: parent
+                            visible: app.modelData.image !== undefined
+                            source: app.modelData.image ?? ""
+                            sourceSize.width: 96
+                            sourceSize.height: 96
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            mipmap: true
+                        }
+                    }
+
                     // An app that runs has a dot. An app with more windows has a wider dot.
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 3
+                        anchors.bottomMargin: 2
                         visible: app.modelData.running === true
                         width: (app.modelData.windows ?? 1) > 1 ? 10 : 4
                         height: 3

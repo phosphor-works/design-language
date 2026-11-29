@@ -15,6 +15,7 @@ Story {
     readonly property var apps: [
         {
             "icon": "terminal",
+            "sample": "terminal",
             "name": "Afterglow",
             "running": true,
             "focused": true,
@@ -23,6 +24,7 @@ Story {
         },
         {
             "icon": "globe",
+            "sample": "browser",
             "name": "Firefox",
             "running": true,
             "windows": 3,
@@ -30,22 +32,26 @@ Story {
         },
         {
             "icon": "folder",
+            "sample": "files",
             "name": "Files",
             "running": false
         },
         {
             "icon": "chat",
+            "sample": "chat",
             "name": "Messages",
             "running": true,
             "attention": true
         },
         {
             "icon": "music",
+            "sample": "music",
             "name": "Music",
             "running": false
         },
         {
             "icon": "edit",
+            "sample": "editor",
             "name": "Kate",
             "running": true,
             "pinned": false,
@@ -54,7 +60,26 @@ Story {
     ]
 
     Variant {
-        name: "A dim icon is pinned. A dot runs. The pill has the focus. The badge needs the user."
+        name: "The icons of apps have their own colors, and the bar does not tint them"
+
+        Row {
+            spacing: Metrics.gap
+
+            Repeater {
+                model: ["terminal", "browser", "files", "chat", "music", "editor"]
+
+                AppIconSample {
+                    required property string modelData
+
+                    kind: modelData
+                    size: 40
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "An icon with no dot is pinned. A dot runs. The pill has the focus. The badge needs the user."
 
         BarStrip {
             apps: story.apps
@@ -96,6 +121,16 @@ Story {
         BarStrip {
             appsCenter: true
             apps: story.apps
+        }
+    }
+
+    Variant {
+        name: "Apps with no icon of their own: the line icons, in the color of the interface"
+
+        BarStrip {
+            apps: story.apps.map(app => Object.assign({}, app, {
+                    "sample": undefined
+                }))
         }
     }
 }
