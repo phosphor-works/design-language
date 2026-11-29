@@ -21,7 +21,7 @@ WindowFrame {
     // The state that a page shows: "", or a name that the page knows, for example "empty".
     property string variant
     property bool dirty: false
-    // The dialog on top of the page: "curve", or no text for no dialog. `dialogVariant` goes to it.
+    // The dialog on top of the page: "curve", "pack" or "picker", or no text for no dialog. `dialogVariant` goes to it.
     property string dialog
     property string dialogVariant
 
@@ -184,7 +184,8 @@ WindowFrame {
         {
             "id": "library",
             "text": "Library",
-            "icon": "folder"
+            "icon": "folder",
+            "tabs": ["Effects", "Decorations", "Overlays", "Curves", "Sets"]
         },
         {
             "divider": true
@@ -352,6 +353,11 @@ WindowFrame {
                     "snapping-layouts": "PzGalleryPage.qml",
                     "animations-transitions": "PzCardListPage.qml",
                     "surfaces": "PzSurfacesPage.qml",
+                    "library": "PzLibraryPage.qml",
+                    "windows": "PzWindowsPage.qml",
+                    "overlays": "PzOverlaysPage.qml",
+                    "workspaces": "PzWorkspacesPage.qml",
+                    "about": "PzAboutPage.qml",
                     "shortcuts": "PzShortcutsPage.qml",
                     "priority": "PzPriorityPage.qml",
                     "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
@@ -419,7 +425,9 @@ WindowFrame {
         Loader {
             anchors.centerIn: parent
             source: ({
-                    "curve": "PzCurveDialog.qml"
+                    "curve": "PzCurveDialog.qml",
+                    "pack": "PzPackDialog.qml",
+                    "picker": "PzPickerDialogs.qml"
                 })[root.dialog] ?? ""
             onLoaded: {
                 if (root.dialogVariant !== "")

@@ -64,4 +64,27 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "Rows that the user can move"
+
+        SettingGroup {
+            width: 420
+
+            ExpandRow {
+                text: "Border"
+                movable: true
+            }
+
+            ExpandRow {
+                text: "Glow"
+                movable: true
+
+                trailing: Switch {
+                    checked: true
+                    Accessible.name: "Glow"
+                }
+            }
+        }
+    }
 }

@@ -42,4 +42,13 @@ Story {
             showValue: false
         }
     }
+
+    Variant {
+        name: "Color from the color scheme"
+
+        ColorButton {
+            text: "Border color"
+            automatic: true
+        }
+    }
 }

@@ -33,29 +33,11 @@ Column {
             width: parent.width
 
             SettingRow {
-                text: "Show the zones while this key is down"
+                text: "Show the zones"
 
-                Segmented {
-                    label: "Key"
-                    options: [
-                        {
-                            "value": "meta",
-                            "text": "Meta"
-                        },
-                        {
-                            "value": "ctrl",
-                            "text": "Ctrl"
-                        },
-                        {
-                            "value": "alt",
-                            "text": "Alt"
-                        },
-                        {
-                            "value": "always",
-                            "text": "Always"
-                        }
-                    ]
-                    value: "meta"
+                TriggerList {
+                    label: "Show the zones"
+                    triggers: [["Meta"], ["Alt", "Right"]]
                 }
             }
 
