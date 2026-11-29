@@ -3,5 +3,6 @@
 
 module Phosphor.Storybook.Apps
 PlasmaZonesSettings 1.0 PlasmaZonesSettings.qml
+PzDialog 1.0 PzDialog.qml
 SettingsWindow 1.0 SettingsWindow.qml
 TerminalWindow 1.0 TerminalWindow.qml

@@ -174,55 +174,23 @@ Rectangle {
             }
         }
 
-        Row {
-            spacing: Metrics.space8
+        PickerStrip {
+            label: "Preset"
+            current: root.currentPreset
+            model: root.presets
 
-            Repeater {
-                model: root.presets
-
-                Column {
-                    id: preset
-
-                    required property int index
-                    required property var modelData
-                    readonly property bool on: index === root.currentPreset
-
-                    spacing: Metrics.space4
-
-                    Rectangle {
-                        width: thumb.width + 2 * Metrics.space2
-                        height: thumb.height + 2 * Metrics.space2
-                        radius: Metrics.radiusInner + Metrics.space2
-                        color: "transparent"
-                        border.width: Metrics.focusWidth
-                        border.color: preset.on ? Theme.accent : "transparent"
-
-                        CurveEditor {
-                            id: thumb
-
-                            anchors.centerIn: parent
-                            width: root.spring ? 96 : 66
-                            height: 40
-                            plain: true
-                            low: -0.3
-                            high: 1.4
-                            color: preset.on ? Theme.accent : Theme.muted
-                            x1: preset.modelData.points?.[0] ?? 0
-                            y1: preset.modelData.points?.[1] ?? 0
-                            x2: preset.modelData.points?.[2] ?? 1
-                            y2: preset.modelData.points?.[3] ?? 1
-                            samples: preset.modelData.speed !== undefined ? time => root.springAt(preset.modelData.speed, preset.modelData.damping, time) : preset.modelData.elastic === true ? time => root.elasticAt(1.4, 0.3, time) : null
-                        }
-                    }
-
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: preset.modelData.text
-                        color: preset.on ? Theme.text : Theme.muted
-                        font.family: Metrics.fontUi
-                        font.pixelSize: Metrics.textCaption
-                    }
-                }
+            delegate: CurveEditor {
+                width: root.spring ? 96 : 62
+                height: 40
+                plain: true
+                low: -0.3
+                high: 1.4
+                color: parent.selected ? Theme.accent : Theme.muted
+                x1: parent.modelData.points?.[0] ?? 0
+                y1: parent.modelData.points?.[1] ?? 0
+                x2: parent.modelData.points?.[2] ?? 1
+                y2: parent.modelData.points?.[3] ?? 1
+                samples: parent.modelData.speed !== undefined ? time => root.springAt(parent.modelData.speed, parent.modelData.damping, time) : parent.modelData.elastic === true ? time => root.elasticAt(1.4, 0.3, time) : null
             }
         }
 

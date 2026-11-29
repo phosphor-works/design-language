@@ -34,36 +34,6 @@ Item {
         }
     ]
 
-    // One parameter. The lock keeps the value when the user makes the values random.
-    component ParamRow: SettingRow {
-        id: row
-
-        property bool locked: false
-        default property alias field: fieldSlot.data
-
-        Row {
-            spacing: Metrics.space8
-
-            Item {
-                id: fieldSlot
-
-                anchors.verticalCenter: parent.verticalCenter
-                width: childrenRect.width
-                height: childrenRect.height
-            }
-
-            IconButton {
-                anchors.verticalCenter: parent.verticalCenter
-                iconName: "lock"
-                checkable: true
-                checked: row.locked
-                color: checked ? Theme.accent : Theme.muted
-                opacity: checked || hovered ? 1 : 0.45
-                text: "Lock " + row.text
-            }
-        }
-    }
-
     Column {
         id: left
 
@@ -85,6 +55,7 @@ Item {
 
                     text: modelData.text
                     expanded: index === 1 && root.open
+                    movable: true
 
                     trailing: Row {
                         spacing: Metrics.space8
@@ -99,13 +70,6 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "close"
                             text: "Remove " + layer.modelData.text
-                        }
-
-                        Icon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "grip"
-                            size: Metrics.iconSmall
-                            color: Theme.muted
                         }
                     }
 
@@ -315,13 +279,11 @@ Item {
         }
 
         // The preview. The app draws the real layers on a window that is an example.
-        Rectangle {
+        PreviewFrame {
             id: preview
 
             width: parent.width
             height: Math.round(width * 0.6)
-            radius: Metrics.radiusCard
-            clip: true
 
             gradient: Gradient {
                 orientation: Gradient.Horizontal

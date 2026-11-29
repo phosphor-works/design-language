@@ -63,26 +63,6 @@ Item {
     readonly property var presets: [[[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]], [[0, 0, 0.6, 1], [0.6, 0, 0.4, 1]], [[0, 0, 0.333, 1], [0.333, 0, 0.334, 1], [0.667, 0, 0.333, 1]], [[0, 0, 0.4, 1], [0.4, 0, 0.2, 1], [0.6, 0, 0.4, 1]], [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]], [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]]
     readonly property int currentPreset: grid ? 5 : 1
 
-    // The handle of a divider. The user moves it with the pointer or with the arrow keys.
-    component Grip: Rectangle {
-        property bool across: false
-
-        width: across ? 30 : 12
-        height: across ? 12 : 30
-        radius: Metrics.radiusInner
-        color: Theme.surface
-        border.width: Metrics.lineWidth
-        border.color: Theme.line
-
-        Icon {
-            anchors.centerIn: parent
-            name: "grip"
-            size: Metrics.iconSmall
-            rotation: parent.across ? 90 : 0
-            color: Theme.muted
-        }
-    }
-
     Column {
         id: left
 
@@ -155,52 +135,44 @@ Item {
                 }
             }
 
-            Grip {
+            SplitHandle {
                 x: (root.grid ? 0.5 : 0.6) * monitor.width - width / 2
                 anchors.verticalCenter: parent.verticalCenter
+                label: "Divider between the columns"
             }
 
-            Grip {
+            SplitHandle {
                 visible: root.grid
-                across: true
+                orientation: Qt.Horizontal
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 0.5 * monitor.height - height / 2
+                label: "Divider between the rows"
             }
         }
 
-        Row {
-            spacing: Metrics.space8
+        PickerStrip {
+            label: "Split"
+            current: root.currentPreset
+            model: root.presets
 
-            Repeater {
-                model: root.presets
+            delegate: Item {
+                id: picture
 
-                Rectangle {
-                    id: preset
+                width: 62
+                height: 36
 
-                    required property int index
-                    required property var modelData
-                    readonly property bool on: index === root.currentPreset
+                Repeater {
+                    model: picture.parent.modelData
 
-                    width: 72
-                    height: 44
-                    radius: Metrics.radiusInner + Metrics.space2
-                    color: "transparent"
-                    border.width: Metrics.focusWidth
-                    border.color: on ? Theme.accent : "transparent"
+                    Rectangle {
+                        required property var modelData
 
-                    Repeater {
-                        model: preset.modelData
-
-                        Rectangle {
-                            required property var modelData
-
-                            x: Metrics.space4 + modelData[0] * (preset.width - 2 * Metrics.space4) + 1
-                            y: Metrics.space4 + modelData[1] * (preset.height - 2 * Metrics.space4) + 1
-                            width: modelData[2] * (preset.width - 2 * Metrics.space4) - 2
-                            height: modelData[3] * (preset.height - 2 * Metrics.space4) - 2
-                            radius: Metrics.radiusInner
-                            color: preset.on ? Theme.tint(Theme.accent, 0.45) : Theme.track
-                        }
+                        x: modelData[0] * picture.width + 1
+                        y: modelData[1] * picture.height + 1
+                        width: modelData[2] * picture.width - 2
+                        height: modelData[3] * picture.height - 2
+                        radius: Metrics.radiusInner
+                        color: picture.parent.selected ? Theme.tint(Theme.accent, 0.45) : Theme.track
                     }
                 }
             }
