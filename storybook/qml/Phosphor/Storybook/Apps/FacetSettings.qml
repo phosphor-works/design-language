@@ -576,9 +576,9 @@ WindowFrame {
             height: pageArea.height - y
             source: root.moduleState !== "" ? "" : ({
                     "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : root.currentTab === "Size and position" ? "FcModulePage.qml" : "PzScreensPage.qml",
-                    "wallpaper": "FcModulePage.qml",
-                    "style": "FcModulePage.qml",
-                    "bar": "FcModulePage.qml",
+                    "wallpaper": "FcWallpaperPage.qml",
+                    "style": "FcStylePage.qml",
+                    "bar": "FcBarPage.qml",
                     "notifications": "FcModulePage.qml",
                     "lock-screen": "FcModulePage.qml",
                     "night-light": "FcModulePage.qml",
