@@ -8,9 +8,12 @@ import Phosphor.Storybook
 import Phosphor.Storybook.Placement
 import Phosphor.Storybook.Shell
 
-// The display that answers a key which moves a window. The result has one of six forms. A result
-// that has a position shows a picture of it. A result that has a level shows a meter. Only a key
-// that did nothing shows a sentence, because the screen does not show the reason.
+// The display that answers a key which moves a window. It shows only what the screen does not
+// show. That is the number of a zone, a level, a state and the reason for a key that did nothing.
+// A result that the user sees on the screen has no display: a rotation, a new focus, a scroll.
+//
+// The result has one of five forms. A result that has a position shows a picture of it. A result
+// that has a level shows a meter. Only a key that did nothing shows a sentence.
 Story {
     Variant {
         name: "On the screen: the window went to zone 3"
@@ -30,7 +33,7 @@ Story {
     }
 
     Variant {
-        name: "A position: move, snap, push, focus, two zones for a swap, many zones for a span"
+        name: "A position: move, snap and push, two zones for a swap, many zones for a span"
 
         Column {
             spacing: Metrics.gapLoose
@@ -52,13 +55,6 @@ Story {
                 form: "zone"
                 selected: [2, 3]
                 text: "Zones 2 to 3"
-            }
-
-            FeedbackOsd {
-                form: "zone"
-                zones: PlacementSamples.layout("main").zones
-                selected: [1]
-                text: "Main window"
             }
         }
     }
@@ -123,29 +119,6 @@ Story {
             Osd {
                 iconName: "tiling"
                 text: "Tiled"
-            }
-        }
-    }
-
-    Variant {
-        name: "An action with no value: the name of the result"
-
-        Column {
-            spacing: Metrics.gapLoose
-
-            Osd {
-                iconName: "sync"
-                text: "Rotated"
-            }
-
-            Osd {
-                iconName: "scrolling"
-                text: "Columns have the same width"
-            }
-
-            Osd {
-                iconName: "restart"
-                text: "Restored"
             }
         }
     }
