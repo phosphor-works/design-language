@@ -273,6 +273,12 @@ WindowFrame {
             "module": "lambent"
         },
         {
+            "id": "dock",
+            "text": "Dock and apps",
+            "icon": "more",
+            "module": "lambent"
+        },
+        {
             "id": "notifications",
             "text": "Notifications",
             "icon": "bell",
@@ -579,6 +585,7 @@ WindowFrame {
                     "wallpaper": "FcWallpaperPage.qml",
                     "style": "FcStylePage.qml",
                     "bar": "FcBarPage.qml",
+                    "dock": "FcDockPage.qml",
                     "notifications": "FcModulePage.qml",
                     "lock-screen": "FcModulePage.qml",
                     "night-light": "FcModulePage.qml",

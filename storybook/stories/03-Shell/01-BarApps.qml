@@ -133,4 +133,26 @@ Story {
                 }))
         }
     }
+
+    Variant {
+        name: "More apps than the row holds: the last ones go behind one button. The app with the focus always shows."
+
+        BarStrip {
+            appsWidth: 130
+            apps: story.apps.map((app, index) => Object.assign({}, app, {
+                    "focused": index === 4,
+                    "running": app.running || index === 4
+                }))
+        }
+    }
+
+    Variant {
+        name: "The button opens the apps that do not fit, with the same states"
+
+        BarStrip {
+            appsWidth: 130
+            appsMore: true
+            apps: story.apps
+        }
+    }
 }

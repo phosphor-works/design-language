@@ -13,13 +13,12 @@ import Phosphor.Design
 // the last widgets go into one chip, and that chip opens them as a panel.
 //
 // `apps` is the widget for the apps: the apps that the user pinned and the apps that run, in one
-// row of icons. An app is { icon, name, running, focused, attention, windows }. The icon of a
-// real app has its own colors, so the row does not tint it. `sample` is the kind of
-// AppIconSample, and `image` is the file of an icon. An icon with no dot is a pinned app that does
-// not run. The row does not make it dim, because a dark icon on a dark bar then goes away. A dot
-// is an app that runs. The accent pill is the app that has
-// the focus, and the badge is an app that needs the user. `appOpen` is the app whose windows the
-// drawer shows. `appsCenter` puts the widget in the center of the bar, and the clock at the left.
+// row of icons (AppStrip). An app is { icon, name, running, focused, attention, windows }. The
+// icon of a real app has its own colors: `sample` is the kind of AppIconSample, and `image` is the
+// file of an icon. `appOpen` is the app whose windows the drawer shows. `appsCenter` puts the
+// widget in the center of the bar, and the clock at the left. `appsWidth` is the most width that
+// the widget gets. With less width than its apps, it puts the apps that do not fit behind one
+// button, and `appsMore` opens them.
 Item {
     id: root
 
@@ -32,8 +31,16 @@ Item {
     property var apps: []
     property string appOpen
     property bool appsCenter: false
-    property Item _appItem: null
+    property real appsWidth: 10000
+    property bool appsMore: false
     readonly property var _openApp: apps.find(app => app.name === appOpen) ?? null
+    readonly property int _openIndex: apps.findIndex(app => app.name === appOpen)
+    readonly property Item _strip: appsCenter ? centerApps.item : leftApps.item
+    // The apps as the model of AppStrip.
+    readonly property var _appModel: apps.map(app => Object.assign({}, app, {
+            "iconName": app.icon,
+            "source": app.image ?? ""
+        }))
 
     // Below this width, the bar hides the names of the app and of the track.
     readonly property bool narrow: width < 760
@@ -71,100 +78,27 @@ Item {
     ]
 
     implicitWidth: 900
-    implicitHeight: panel ? 420 : appOpen !== "" ? 250 : Metrics.barHeight + 20
+    implicitHeight: panel ? 420 : appOpen !== "" ? 250 : appsMore ? 130 : Metrics.barHeight + 20
 
     // The row of the apps. It is in the left part of the bar, or in the center.
     Component {
         id: appsRow
 
-        Row {
-            spacing: Metrics.space2
+        AppStrip {
+            width: Math.min(implicitWidth, root.appsWidth)
+            model: root._appModel
+            open: root._openIndex
+            moreOpen: root.appsMore
+            art: root.apps.some(app => app.sample !== undefined) ? sampleArt : null
+        }
+    }
 
-            Repeater {
-                model: root.apps
+    Component {
+        id: sampleArt
 
-                Item {
-                    id: app
-
-                    required property var modelData
-                    readonly property bool isOpen: modelData.name === root.appOpen
-
-                    readonly property bool colored: modelData.sample !== undefined || modelData.image !== undefined
-
-                    width: 36
-                    height: 32
-                    onIsOpenChanged: if (isOpen)
-                        root._appItem = app
-                    Component.onCompleted: if (isOpen)
-                        root._appItem = app
-
-                    Accessible.role: Accessible.Button
-                    Accessible.name: modelData.name
-
-                    // The app that has the focus has the pill of the current item.
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: height / 2
-                        color: app.modelData.focused === true || app.isOpen ? Theme.selected : "transparent"
-                    }
-
-                    Icon {
-                        anchors.centerIn: parent
-                        anchors.verticalCenterOffset: app.modelData.running === true ? -2 : 0
-                        visible: !app.colored
-                        name: app.modelData.icon
-                        size: Metrics.iconSize
-                        color: app.modelData.focused === true || app.isOpen ? Theme.accent : app.modelData.running === true ? Theme.text : Theme.muted
-                        opacity: app.modelData.running === true ? 1 : 0.7
-                    }
-
-                    // The icon of the app, with its own colors and at its full strength.
-                    Item {
-                        anchors.centerIn: parent
-                        anchors.verticalCenterOffset: app.modelData.running === true ? -2 : 0
-                        visible: app.colored
-                        width: 22
-                        height: 22
-
-                        AppIconSample {
-                            anchors.fill: parent
-                            visible: app.modelData.sample !== undefined
-                            kind: app.modelData.sample ?? "browser"
-                            size: parent.width
-                        }
-
-                        Image {
-                            anchors.fill: parent
-                            visible: app.modelData.image !== undefined
-                            source: app.modelData.image ?? ""
-                            sourceSize.width: 96
-                            sourceSize.height: 96
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            mipmap: true
-                        }
-                    }
-
-                    // An app that runs has a dot. An app with more windows has a wider dot.
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 2
-                        visible: app.modelData.running === true
-                        width: (app.modelData.windows ?? 1) > 1 ? 10 : 4
-                        height: 3
-                        radius: height / 2
-                        color: app.modelData.focused === true ? Theme.accent : Theme.muted
-                    }
-
-                    Badge {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 3
-                        y: 3
-                        visible: app.modelData.attention === true
-                    }
-                }
-            }
+        AppIconSample {
+            kind: parent.app ? parent.app.sample ?? "browser" : "browser"
+            size: parent.width
         }
     }
 
@@ -173,8 +107,8 @@ Item {
 
         anchors.fill: parent
         edge: root.edge
-        open: root.panel || root.appOpen !== ""
-        source: root.appOpen !== "" && root._appItem ? root._appItem : root.hidden.length > 0 ? moreChip : statusChip.item
+        open: root.panel || root.appOpen !== "" || root.appsMore
+        source: root.appsMore && root._strip ? root._strip.moreItem : root.appOpen !== "" && root._strip ? root._strip.itemAt(root._openIndex) : root.hidden.length > 0 ? moreChip : statusChip.item
         contentWidth: content.width
         contentHeight: content.implicitHeight
 
@@ -211,6 +145,8 @@ Item {
                 }
 
                 Loader {
+                    id: leftApps
+
                     anchors.verticalCenter: parent.verticalCenter
                     active: root.apps.length > 0 && !root.appsCenter
                     visible: active
@@ -233,6 +169,8 @@ Item {
                 label: "10:24"
             },
             Loader {
+                id: centerApps
+
                 anchors.centerIn: parent
                 active: root.appsCenter
                 sourceComponent: appsRow
@@ -284,90 +222,45 @@ Item {
         Item {
             id: content
 
-            width: root.appOpen !== "" ? windows.width : root.hidden.length > 0 ? rest.width : quick.width
-            implicitHeight: root.appOpen !== "" ? windows.height : root.hidden.length > 0 ? rest.height : quick.implicitHeight
+            width: root.appsMore ? moreApps.width : root.appOpen !== "" ? windows.width : root.hidden.length > 0 ? rest.width : quick.width
+            implicitHeight: root.appsMore ? moreApps.height : root.appOpen !== "" ? windows.height : root.hidden.length > 0 ? rest.height : quick.implicitHeight
 
             QuickPanel {
                 id: quick
 
-                visible: root.hidden.length === 0 && root.appOpen === ""
+                visible: root.hidden.length === 0 && root.appOpen === "" && !root.appsMore
             }
 
-            // The windows of one app, and the actions of the app.
-            Column {
+            AppWindowsPanel {
                 id: windows
 
                 visible: root.appOpen !== ""
+                app: root._openApp
+            }
+
+            // The apps that the row has no space for, with the same states.
+            Row {
+                id: moreApps
+
+                visible: root.appsMore
                 padding: Metrics.pad
-                topPadding: Metrics.space8
-                spacing: Metrics.gap
+                spacing: Metrics.space4
 
-                Row {
-                    spacing: Metrics.gap
+                Repeater {
+                    model: root._strip ? root._strip.hidden : []
 
-                    Repeater {
-                        model: root._openApp ? root._openApp.titles ?? [] : []
+                    AppButton {
+                        required property var modelData
 
-                        WindowThumb {
-                            required property string modelData
-                            required property int index
-
-                            width: 150
-                            height: Math.round(width * 0.62) + Metrics.lineRow + Metrics.space8
-                            text: modelData
-                            iconName: root._openApp.icon
-                            down: index === 0
-                        }
-                    }
-                }
-
-                Row {
-                    spacing: Metrics.space4
-
-                    Repeater {
-                        model: [["plus", "New window"], ["pin", root._openApp && root._openApp.pinned === false ? "Pin" : "Unpin"], ["close", "Quit"]]
-
-                        T.AbstractButton {
-                            id: act
-
-                            required property var modelData
-
-                            implicitHeight: Metrics.controlHeight
-                            implicitWidth: label.implicitWidth + Metrics.iconSmall + Metrics.space8 + 2 * Metrics.space10
-                            hoverEnabled: true
-
-                            Accessible.name: modelData[1]
-
-                            background: Rectangle {
-                                radius: Metrics.radiusControl
-                                color: act.hovered ? Theme.hover : "transparent"
-                            }
-
-                            contentItem: Item {
-                                Icon {
-                                    id: glyph
-
-                                    x: Metrics.space10
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: act.modelData[0]
-                                    size: Metrics.iconSmall
-                                    color: Theme.muted
-                                }
-
-                                Text {
-                                    id: label
-
-                                    anchors.left: glyph.right
-                                    anchors.leftMargin: Metrics.space8
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: act.modelData[1]
-                                    color: Theme.text
-                                    font.family: Metrics.fontUi
-                                    font.pixelSize: Metrics.textBody
-                                    font.weight: Metrics.weightStrong
-                                }
-                            }
-                        }
+                        size: 28
+                        app: modelData
+                        art: modelData.sample !== undefined ? sampleArt : null
+                        text: modelData.name ?? ""
+                        source: modelData.source ?? ""
+                        iconName: modelData.iconName ?? ""
+                        running: modelData.running === true
+                        windows: modelData.windows ?? 1
+                        attention: modelData.attention === true
                     }
                 }
             }
