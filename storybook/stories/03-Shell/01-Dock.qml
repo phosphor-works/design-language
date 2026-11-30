@@ -191,7 +191,7 @@ Story {
             height: 440
             model: story.apps
             art: sampleArt
-            open: 1
+            open: 5
             contentWidth: sideWindows.width
             contentHeight: sideWindows.height
 
