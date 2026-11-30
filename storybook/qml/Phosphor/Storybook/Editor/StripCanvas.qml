@@ -91,18 +91,21 @@ Item {
         color: Theme.muted
     }
 
-    EmptyState {
+    Loader {
         x: root.frame.x
         y: root.frame.y
         width: root.frame.width
         height: root.frame.height
-        visible: root.columns.length === 0
-        iconName: "scrolling"
-        text: "No columns"
+        active: root.columns.length === 0
 
-        Button {
-            text: "Add a column"
-            icon.name: "plus"
+        sourceComponent: EmptyState {
+            iconName: "scrolling"
+            text: "No columns"
+
+            Button {
+                text: "Add a column"
+                icon.name: "plus"
+            }
         }
     }
 
@@ -139,51 +142,57 @@ Item {
             }
 
             // The divider after the column. It changes the width of this column only.
-            SplitHandle {
+            Loader {
                 anchors.left: parent.right
                 anchors.leftMargin: -width / 2 + root.gap / 2
                 anchors.verticalCenter: parent.verticalCenter
-                visible: column.picked
-                label: "Width of column " + (column.index + 1)
-                onMoved: delta => root._set(column.index, {
-                        "w": Math.max(0.1, Math.min(1, column.entry.w + delta / root.frame.width))
-                    })
-                onNudged: direction => root._set(column.index, {
-                        "w": Math.max(0.1, Math.min(1, column.entry.w + direction * 0.01))
-                    })
+                active: column.picked
+
+                sourceComponent: SplitHandle {
+                    label: "Width of column " + (column.index + 1)
+                    onMoved: delta => root._set(column.index, {
+                            "w": Math.max(0.1, Math.min(1, column.entry.w + delta / root.frame.width))
+                        })
+                    onNudged: direction => root._set(column.index, {
+                            "w": Math.max(0.1, Math.min(1, column.entry.w + direction * 0.01))
+                        })
+                }
             }
 
-            ZoneTools {
+            Loader {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Metrics.space12
-                visible: column.picked
-                tools: [
-                    {
-                        "id": "start",
-                        "icon": "chevronLeft",
-                        "text": "Move toward the start"
-                    },
-                    {
-                        "id": "end",
-                        "icon": "chevronRight",
-                        "text": "Move toward the end"
-                    },
-                    {
-                        "line": true
-                    },
-                    {
-                        "id": "mode",
-                        "icon": column.entry.tabbed ? "layers" : "tabs",
-                        "text": column.entry.tabbed ? "Put the windows one above the other" : "Show the windows as tabs"
-                    },
-                    {
-                        "id": "remove",
-                        "icon": "trash",
-                        "text": "Remove the column"
-                    }
-                ]
-                onPicked: id => root._act(column.index, id)
+                active: column.picked
+
+                sourceComponent: ZoneTools {
+                    tools: [
+                        {
+                            "id": "start",
+                            "icon": "chevronLeft",
+                            "text": "Move toward the start"
+                        },
+                        {
+                            "id": "end",
+                            "icon": "chevronRight",
+                            "text": "Move toward the end"
+                        },
+                        {
+                            "line": true
+                        },
+                        {
+                            "id": "mode",
+                            "icon": column.entry.tabbed ? "layers" : "tabs",
+                            "text": column.entry.tabbed ? "Put the windows one above the other" : "Show the windows as tabs"
+                        },
+                        {
+                            "id": "remove",
+                            "icon": "trash",
+                            "text": "Remove the column"
+                        }
+                    ]
+                    onPicked: id => root._act(column.index, id)
+                }
             }
         }
     }
