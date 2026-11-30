@@ -84,6 +84,9 @@ Rectangle {
     property rect band
     property point menuAt: Qt.point(-1, -1)
     property bool confirm: false
+    // What the editor does after the answer: it closes when this is empty. The question tells
+    // the user the other cases, for example "the editor goes to DP-2".
+    property string next
     property string toast
 
     readonly property bool editable: mode !== "preview"
@@ -847,6 +850,16 @@ Rectangle {
             extra: Button {
                 flat: true
                 text: "Discard"
+            }
+
+            Text {
+                width: parent.width
+                visible: root.next !== ""
+                wrapMode: Text.WordWrap
+                text: "Then " + root.next + "."
+                color: Theme.muted
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textBody
             }
         }
     }
