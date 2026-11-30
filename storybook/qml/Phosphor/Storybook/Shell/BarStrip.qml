@@ -36,6 +36,8 @@ Item {
     // an app that runs. `appsPointer` is the position of the pointer along the row.
     property bool appNames: false
     property bool appDots: true
+    property bool appFocusPill: true
+    property bool appBadges: true
     property real appsPointer: -1
     property bool appsMore: false
     readonly property var _openApp: apps.find(app => app.name === appOpen) ?? null
@@ -95,6 +97,8 @@ Item {
             edge: root.edge
             names: root.appNames
             indicators: root.appDots
+            focusPill: root.appFocusPill
+            badges: root.appBadges
             pointer: root.appsPointer
             open: root._openIndex
             moreOpen: root.appsMore

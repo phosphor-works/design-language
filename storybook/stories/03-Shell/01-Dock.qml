@@ -307,7 +307,7 @@ Story {
     }
 
     Variant {
-        name: "Each mark is a setting. This dock has no names, no dots, no numbers, no lines and no larger icons."
+        name: "Each mark is a setting. This dock has each of them off: it shows only the icons."
 
         Dock {
             width: 760
@@ -318,7 +318,10 @@ Story {
             art: sampleArt
             names: false
             indicators: false
+            focusPill: false
+            badges: false
             counts: false
+            lively: false
             lines: false
             magnify: 1
             pointer: 200
