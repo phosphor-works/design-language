@@ -48,4 +48,57 @@ Story {
             columns: []
         }
     }
+
+    Variant {
+        name: "A strip that goes down the screen: the columns are rows, and the strip continues below the frame"
+
+        EditorScene {
+            mode: "template"
+            name: "Tall screen"
+            vertical: true
+            column: 1
+            columns: [
+                {
+                    "w": 0.35,
+                    "tabbed": false
+                },
+                {
+                    "w": 0.4,
+                    "tabbed": true
+                },
+                {
+                    "w": 0.25,
+                    "tabbed": false
+                },
+                {
+                    "w": 0.4,
+                    "tabbed": false
+                }
+            ]
+        }
+    }
+
+    Variant {
+        name: "A template that comes with the app"
+
+        EditorScene {
+            mode: "template"
+            name: "Thirds"
+            panel: "settings"
+            builtIn: true
+        }
+    }
+
+    Variant {
+        name: "A width that needs a preset, in a template with no width presets"
+
+        EditorScene {
+            mode: "template"
+            name: "Wide center"
+            panel: "settings"
+            widthMode: "Preset"
+            widths: []
+            dirty: true
+        }
+    }
 }

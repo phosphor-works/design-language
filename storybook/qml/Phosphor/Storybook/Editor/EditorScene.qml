@@ -84,6 +84,19 @@ Rectangle {
     property rect band
     property point menuAt: Qt.point(-1, -1)
     property bool confirm: false
+    // The states that the stories show: see EditorPanels, StripCanvas and ZoneInspector.
+    property var screens: null
+    property bool saved: true
+    property bool builtIn: false
+    property string widthMode: "Share"
+    property var widths: [33, 50, 67]
+    property bool vertical: false
+    property bool fixed: false
+    property int picking: -1
+    property string toastAction
+    // The space that the zone takes when the user lets it go with the fill key, as shares of the
+    // screen.
+    property rect ghost
     // What the editor does after the answer: it closes when this is empty. The question tells
     // the user the other cases, for example "the editor goes to DP-2".
     property string next
@@ -275,6 +288,16 @@ Rectangle {
                     "name": ""
                 })]));
             pick(zones.length - 1, false);
+        } else if (id === "add" && isTemplate) {
+            if (columns.length < 16) {
+                columns = columns.concat([
+                    {
+                        "w": 0.5,
+                        "tabbed": false
+                    }
+                ]);
+                dirty = true;
+            }
         } else if (id === "add") {
             _put(zones.concat([
                 {
@@ -464,6 +487,7 @@ Rectangle {
         active: root.isTemplate
 
         sourceComponent: StripCanvas {
+            vertical: root.vertical
             columns: root.columns
             selected: root.column
             onPicked: index => root.column = index
@@ -472,6 +496,19 @@ Rectangle {
                 root.dirty = true;
             }
         }
+    }
+
+    // The space that the zone takes with the fill key.
+    Rectangle {
+        visible: root.ghost.width > 0
+        x: Math.round(root.ghost.x * root.width) + root.gap / 2
+        y: Math.round(root.ghost.y * root.height) + root.gap / 2
+        width: Math.round(root.ghost.width * root.width) - root.gap
+        height: Math.round(root.ghost.height * root.height) - root.gap
+        radius: Metrics.radiusCard
+        color: Theme.tint(Theme.accent, 0.12)
+        border.width: Metrics.focusWidth
+        border.color: Theme.tint(Theme.accent, 0.6)
     }
 
     // The frame that selects the zones inside it.
@@ -620,6 +657,9 @@ Rectangle {
             many: root.selection.length > 1
             tab: root.inspectorTab
             ownColors: root.ownColors
+            fixed: root.fixed
+            picking: root.picking
+            pickerLeft: card.x + card.width + 280 > root.width
         }
     }
 
@@ -701,6 +741,9 @@ Rectangle {
                 visible: root.editable
                 iconName: "plus"
                 text: root.isTemplate ? "Add a column" : "Add a zone"
+                // A template has at most 16 columns.
+                enabled: !root.isTemplate || root.columns.length < 16
+                opacity: enabled ? 1 : 0.4
                 onClicked: root.act("add")
             }
 
@@ -807,8 +850,9 @@ Rectangle {
             Button {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.editable
-                enabled: root.dirty
-                highlighted: root.dirty
+                // A layout must have a name.
+                enabled: root.dirty && root.name.trim() !== ""
+                highlighted: enabled
                 text: "Save"
             }
         }
@@ -818,6 +862,12 @@ Rectangle {
 
             panel: root.panel
             template: root.isTemplate
+            saved: root.saved
+            builtIn: root.builtIn
+            widthMode: root.widthMode
+            widths: root.widths
+            Component.onCompleted: if (root.screens)
+                screens = root.screens
             onOpened: panel => root.panel = panel
             onPicked: id => {
                 if (id === "hide")
@@ -857,6 +907,7 @@ Rectangle {
 
         sourceComponent: Toast {
             text: root.toast
+            actionText: root.toastAction
             shown: true
             duration: 0
         }

@@ -17,6 +17,30 @@ Item {
     property bool template: false
     property string screen: "DP-1"
     property bool eachSide: false
+    // The screens that the editor can go to. A screen that the user divided shows its parts.
+    property var screens: [
+        {
+            "name": "DP-1",
+            "x": 0,
+            "y": 0,
+            "width": 2560,
+            "height": 1440
+        },
+        {
+            "name": "DP-2",
+            "x": 2560,
+            "y": 180,
+            "width": 1920,
+            "height": 1080
+        }
+    ]
+    // The editor can export only a layout that is in a file.
+    property bool saved: true
+    // A template that comes with the app. A change makes a copy for the user.
+    property bool builtIn: false
+    // How a later column gets its width, and the width presets of the template.
+    property string widthMode: "Share"
+    property var widths: [33, 50, 67]
 
     signal picked(string id)
     signal opened(string panel)
@@ -53,7 +77,7 @@ Item {
             "zones": [[0, 0, 0.2, 1], [0.2, 0, 0.6, 1], [0.8, 0, 0.2, 1]]
         }
     ]
-    readonly property var _keys: [["Save", ["Ctrl", "S"]], ["Close", ["Esc"]], ["Undo", ["Ctrl", "Z"]], ["Redo", ["Ctrl", "Shift", "Z"]], ["Select all zones", ["Ctrl", "A"]], ["Next zone", ["Ctrl", "Tab"]], ["Move the zone", ["Arrows"]], ["Change the size", ["Shift", "Arrows"]], ["Split right", ["Ctrl", "Shift", "H"]], ["Split down", ["Ctrl", "Alt", "V"]], ["Fill the free space", ["Ctrl", "Shift", "F"]], ["Duplicate", ["Ctrl", "D"]], ["Delete", ["Del"]], ["Hide the bar", ["F11"]]]
+    readonly property var _keys: [["Add a zone", ["Double click"]], ["Select more zones", ["Ctrl", "Click"]], ["Select with a frame", ["Alt", "Drag"]], ["Move with no stop", ["Shift", "Drag"]], ["Save", ["Ctrl", "S"]], ["Close", ["Esc"]], ["Undo", ["Ctrl", "Z"]], ["Redo", ["Ctrl", "Shift", "Z"]], ["Select all zones", ["Ctrl", "A"]], ["Next zone", ["Ctrl", "Tab"]], ["Move the zone", ["Arrows"]], ["Change the size", ["Shift", "Arrows"]], ["Split right", ["Ctrl", "Shift", "H"]], ["Split down", ["Ctrl", "Alt", "V"]], ["Fill the free space", ["Ctrl", "Shift", "F"]], ["Duplicate", ["Ctrl", "D"]], ["Delete", ["Del"]], ["Hide the bar", ["F11"]]]
 
     width: slot.item ? slot.item.width : 0
     implicitHeight: slot.item ? slot.item.height : 0
@@ -86,22 +110,7 @@ Item {
                 height: 150
                 label: "Screen of the editor"
                 current: root.screen
-                screens: [
-                    {
-                        "name": "DP-1",
-                        "x": 0,
-                        "y": 0,
-                        "width": 2560,
-                        "height": 1440
-                    },
-                    {
-                        "name": "DP-2",
-                        "x": 2560,
-                        "y": 180,
-                        "width": 1920,
-                        "height": 1080
-                    }
-                ]
+                screens: root.screens
                 onPicked: name => root.screen = name
             }
         }
@@ -340,6 +349,16 @@ Item {
             padding: Metrics.pad
             spacing: Metrics.gapLoose
 
+            Loader {
+                width: parent.width - 2 * Metrics.pad
+                active: root.builtIn
+                visible: active
+
+                sourceComponent: InlineMessage {
+                    text: "This template comes with the app. A change makes a copy that is yours."
+                }
+            }
+
             TextField {
                 width: parent.width - 2 * Metrics.pad
                 text: "A wide column for work, and a narrow column at each side"
@@ -363,12 +382,14 @@ Item {
                                         "value": name,
                                         "text": name
                                     }))
-                            value: "Share"
+                            value: root.widthMode
+                            onPicked: value => root.widthMode = value
                         }
                     }
 
                     SettingRow {
                         text: "Share of the screen"
+                        visible: root.widthMode === "Share"
 
                         SpinBox {
                             from: 5
@@ -394,6 +415,17 @@ Item {
                 }
             }
 
+            Loader {
+                width: parent.width - 2 * Metrics.pad
+                active: root.widthMode === "Preset" && root.widths.length === 0
+                visible: active
+
+                sourceComponent: InlineMessage {
+                    kind: "warning"
+                    text: "A later column takes a width preset, and the template has none. Add a width."
+                }
+            }
+
             SettingSection {
                 width: parent.width - 2 * Metrics.pad
                 text: "Size presets"
@@ -402,7 +434,7 @@ Item {
                     width: parent.width
 
                     Repeater {
-                        model: [["Widths", [33, 50, 67]], ["Heights", [50, 100]]]
+                        model: [["Widths", root.widths], ["Heights", [50, 100]]]
 
                         SettingRow {
                             id: presets
@@ -520,6 +552,11 @@ Item {
                     visible: !root.template
                     icon: "upload"
                     text: "Export"
+                    // A layout that is not in a file has nothing to export. The row says what
+                    // the user must do first.
+                    enabled: root.saved
+                    opacity: enabled ? 1 : 0.5
+                    value: root.saved ? "" : "Save first"
                     onClicked: root.picked("export")
                 }
 

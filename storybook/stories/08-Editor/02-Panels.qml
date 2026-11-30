@@ -66,4 +66,46 @@ Story {
             panel: "keys"
         }
     }
+
+    Variant {
+        name: "A layout that is not in a file: the row says what comes first"
+
+        EditorScene {
+            name: "New layout"
+            panel: "more"
+            saved: false
+            dirty: true
+        }
+    }
+
+    Variant {
+        name: "A screen that the user divided shows its parts"
+
+        EditorScene {
+            panel: "screens"
+            screens: [
+                {
+                    "name": "DP-1 left",
+                    "x": 0,
+                    "y": 0,
+                    "width": 1720,
+                    "height": 1440
+                },
+                {
+                    "name": "DP-1 right",
+                    "x": 1720,
+                    "y": 0,
+                    "width": 1720,
+                    "height": 1440
+                },
+                {
+                    "name": "DP-2",
+                    "x": 3440,
+                    "y": 180,
+                    "width": 1920,
+                    "height": 1080
+                }
+            ]
+        }
+    }
 }

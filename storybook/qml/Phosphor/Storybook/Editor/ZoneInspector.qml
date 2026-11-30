@@ -21,6 +21,10 @@ Rectangle {
     property bool many: false
     property bool fixed: false
     property bool ownColors: false
+    // The color whose picker is open, from 0. The stories set it: in the app, a press of the
+    // color opens the picker. `pickerLeft` puts the picker at the left of the card.
+    property int picking: -1
+    property bool pickerLeft: false
 
     readonly property string _tab: many ? "colors" : tab
 
@@ -28,12 +32,23 @@ Rectangle {
         return Math.round(fixed ? share * total : share * 100);
     }
 
-    width: 348
+    // A size in pixels has more digits, so the card is wider for it.
+    width: fixed ? 400 : 348
     height: column.height + 2 * Metrics.space12
     radius: Metrics.radiusSurface
     color: Theme.surface
     border.width: Metrics.lineWidth
     border.color: Theme.line
+
+    Loader {
+        x: root.pickerLeft ? -width - Metrics.space8 : root.width + Metrics.space8
+        y: Metrics.space12
+        active: root.picking >= 0 && root.ownColors && root._tab === "colors"
+
+        sourceComponent: ColorPicker {
+            color: [Theme.accent, Theme.muted, Theme.cyan][root.picking] ?? Theme.accent
+        }
+    }
 
     // The card takes the presses, so that a press does not go to the zone below it.
     TapHandler {
