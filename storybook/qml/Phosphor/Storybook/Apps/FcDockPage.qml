@@ -58,6 +58,19 @@ Column {
             }
 
             SettingRow {
+                text: "Size below the pointer"
+
+                Slider {
+                    from: 100
+                    to: 200
+                    stepSize: 10
+                    value: 140
+                    format: value => value <= 100 ? "Off" : Math.round(value) + " %"
+                    Accessible.name: "Size below the pointer"
+                }
+            }
+
+            SettingRow {
                 text: "Hide the dock"
 
                 Segmented {
