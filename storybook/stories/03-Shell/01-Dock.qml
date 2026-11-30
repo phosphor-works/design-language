@@ -305,4 +305,37 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "Each mark is a setting. This dock has no names, no dots, no numbers, no lines and no larger icons."
+
+        Dock {
+            width: 760
+            height: 130
+            model: story.dock.map(app => app.name === "Messages" ? Object.assign({}, app, {
+                    "count": 4
+                }) : app)
+            art: sampleArt
+            names: false
+            indicators: false
+            counts: false
+            lines: false
+            magnify: 1
+            pointer: 200
+        }
+    }
+
+    Variant {
+        name: "The same dock with each setting on"
+
+        Dock {
+            width: 760
+            height: 150
+            model: story.dock.map(app => app.name === "Messages" ? Object.assign({}, app, {
+                    "count": 4
+                }) : app)
+            art: sampleArt
+            pointer: 200
+        }
+    }
 }

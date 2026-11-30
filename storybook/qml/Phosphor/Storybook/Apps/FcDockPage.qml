@@ -7,8 +7,9 @@ import Phosphor.Design
 
 // The dock and the apps, a page of the Lambent module. The dock is a surface of its own for the
 // apps. The row of apps in the bar is a widget of the bar, and the Bar page adds it. The two show
-// the same apps, so the pinned apps and the apps that show are one setting for the two and for
-// the launcher. The variant "off" shows the page with the dock off.
+// the same apps. Thus the pinned apps, the apps that show and the marks of an app are one setting
+// for the two. The page decides nothing for the user: each mark has a switch. The variant "off"
+// shows the page with the dock off.
 Column {
     id: root
 
@@ -85,6 +86,7 @@ Column {
         }
     }
 
+    // The marks of an app. They are the same in the bar and in the dock, so they are one setting.
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
         text: "Apps"
@@ -115,6 +117,51 @@ Column {
                                 "text": name
                             }))
                     value: "One icon"
+                }
+            }
+        }
+
+        SettingGroup {
+            width: parent.width
+
+            Repeater {
+                model: [["Name below the pointer", true], ["Dot for an app that runs", true], ["Number of new items", true], ["Move when an app needs you", true], ["Lines between the groups", true]]
+
+                SettingRow {
+                    required property var modelData
+
+                    text: modelData[0]
+
+                    Switch {
+                        checked: parent.parent.modelData[1]
+                        Accessible.name: parent.parent.modelData[0]
+                    }
+                }
+            }
+        }
+    }
+
+    // The places of the dock, after the apps.
+    SettingSection {
+        width: Math.min(parent.width, Metrics.pageWidth)
+        text: "Places"
+        active: root.on
+
+        SettingGroup {
+            width: parent.width
+
+            Repeater {
+                model: [["Downloads", true], ["Trash", true], ["Launcher", false]]
+
+                SettingRow {
+                    required property var modelData
+
+                    text: modelData[0]
+
+                    Switch {
+                        checked: parent.parent.modelData[1]
+                        Accessible.name: parent.parent.modelData[0] + " in the dock"
+                    }
                 }
             }
         }

@@ -155,4 +155,23 @@ Story {
             apps: story.apps
         }
     }
+
+    Variant {
+        name: "A setting: the row shows the name of the app below the pointer"
+
+        BarStrip {
+            apps: story.apps
+            appNames: true
+            appsPointer: 92
+        }
+    }
+
+    Variant {
+        name: "A setting: no dot for an app that runs. The pill and the badge stay."
+
+        BarStrip {
+            apps: story.apps
+            appDots: false
+        }
+    }
 }

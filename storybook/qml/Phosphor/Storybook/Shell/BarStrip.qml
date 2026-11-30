@@ -32,6 +32,11 @@ Item {
     property string appOpen
     property bool appsCenter: false
     property real appsWidth: 10000
+    // The settings of the user for the row: the name of the app below the pointer, and the dot of
+    // an app that runs. `appsPointer` is the position of the pointer along the row.
+    property bool appNames: false
+    property bool appDots: true
+    property real appsPointer: -1
     property bool appsMore: false
     readonly property var _openApp: apps.find(app => app.name === appOpen) ?? null
     readonly property int _openIndex: apps.findIndex(app => app.name === appOpen)
@@ -78,7 +83,7 @@ Item {
     ]
 
     implicitWidth: 900
-    implicitHeight: panel ? 420 : appOpen !== "" ? 250 : appsMore ? 130 : Metrics.barHeight + 20
+    implicitHeight: panel ? 420 : appOpen !== "" ? 250 : appsMore ? 130 : appNames ? Metrics.barHeight + 56 : Metrics.barHeight + 20
 
     // The row of the apps. It is in the left part of the bar, or in the center.
     Component {
@@ -87,6 +92,10 @@ Item {
         AppStrip {
             width: Math.min(implicitWidth, root.appsWidth)
             model: root._appModel
+            edge: root.edge
+            names: root.appNames
+            indicators: root.appDots
+            pointer: root.appsPointer
             open: root._openIndex
             moreOpen: root.appsMore
             art: root.apps.some(app => app.sample !== undefined) ? sampleArt : null
