@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+module Phosphor.Storybook.Editor
+EditorPanels 1.0 EditorPanels.qml
+EditorScene 1.0 EditorScene.qml
+StripCanvas 1.0 StripCanvas.qml
+ZoneInspector 1.0 ZoneInspector.qml
+ZoneMenu 1.0 ZoneMenu.qml
+ZoneTools 1.0 ZoneTools.qml
