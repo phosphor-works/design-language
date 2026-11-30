@@ -80,4 +80,23 @@ Story {
             variant: "right"
         }
     }
+
+    Variant {
+        name: "Dock and apps: the dock, the apps that show and the pinned apps"
+
+        FacetSettings {
+            modules: story.desk
+            page: "dock"
+        }
+    }
+
+    Variant {
+        name: "The dock is off. The apps of the bar keep their settings."
+
+        FacetSettings {
+            modules: story.desk
+            page: "dock"
+            variant: "off"
+        }
+    }
 }

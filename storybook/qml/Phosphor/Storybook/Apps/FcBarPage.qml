@@ -29,6 +29,16 @@ Column {
                     "icon": "tray"
                 },
                 {
+                    "id": "apps",
+                    "text": "Apps",
+                    "icon": "more"
+                },
+                {
+                    "id": "focused",
+                    "text": "App that has the focus",
+                    "icon": "window"
+                },
+                {
                     "id": "layout",
                     "text": "Layout of the windows",
                     "icon": "tiling"
