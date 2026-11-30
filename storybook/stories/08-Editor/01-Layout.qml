@@ -113,4 +113,55 @@ Story {
             zones: []
         }
     }
+
+    Variant {
+        name: "A press of a color opens the color picker next to the card"
+
+        EditorScene {
+            selection: [1]
+            inspector: true
+            inspectorTab: "colors"
+            ownColors: true
+            picking: 0
+            dirty: true
+        }
+    }
+
+    Variant {
+        name: "A zone with a size in pixels: the position and the size are in pixels"
+
+        EditorScene {
+            selection: [0]
+            inspector: true
+            fixed: true
+            dirty: true
+        }
+    }
+
+    Variant {
+        name: "A move with the fill key: the frame shows the space that the zone takes"
+
+        EditorScene {
+            zones: [
+                {
+                    "x": 0,
+                    "y": 0,
+                    "w": 0.5,
+                    "h": 1,
+                    "name": "Main"
+                },
+                {
+                    "x": 0.56,
+                    "y": 0.12,
+                    "w": 0.3,
+                    "h": 0.4,
+                    "name": ""
+                }
+            ]
+            selection: [1]
+            ghost: Qt.rect(0.5, 0, 0.5, 1)
+            readout: "50 % × 100 %"
+            dirty: true
+        }
+    }
 }

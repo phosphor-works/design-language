@@ -17,14 +17,19 @@ Item {
 
     property var columns: []
     property int selected: -1
+    // A strip that goes down the screen: the columns are rows, and the strip continues below the
+    // frame.
+    property bool vertical: false
 
     signal picked(int index)
     signal changed(var columns)
 
     readonly property real gap: Metrics.space8
-    readonly property rect frame: Qt.rect(Metrics.space20, (height - _frameHeight) / 2 + 24, _frameWidth, _frameHeight)
-    readonly property real _frameWidth: Math.round(width * 0.62)
-    readonly property real _frameHeight: Math.round(_frameWidth * 9 / 16)
+    readonly property rect frame: vertical ? Qt.rect(Math.round((width - _frameWidth) / 2), 96, _frameWidth, _frameHeight) : Qt.rect(Metrics.space20, (height - _frameHeight) / 2 + 24, _frameWidth, _frameHeight)
+    readonly property real _frameWidth: vertical ? Math.round(_frameHeight * 16 / 9) : Math.round(width * 0.62)
+    readonly property real _frameHeight: vertical ? Math.round(height * 0.5) : Math.round(_frameWidth * 9 / 16)
+    // The length of the screen along the strip.
+    readonly property real _along: vertical ? frame.height : frame.width
     readonly property var _starts: {
         const starts = [];
         let at = 0;
@@ -121,10 +126,10 @@ Item {
             // A column that starts past the edge of the screen is not on the screen at the start.
             readonly property bool later: root._starts[index] >= 0.999
 
-            x: root.frame.x + Math.round(root._starts[index] * root.frame.width) + root.gap / 2
-            y: root.frame.y + root.gap / 2
-            width: Math.round(entry.w * root.frame.width) - root.gap
-            height: root.frame.height - root.gap
+            x: root.frame.x + (root.vertical ? 0 : Math.round(root._starts[index] * root._along)) + root.gap / 2
+            y: root.frame.y + (root.vertical ? Math.round(root._starts[index] * root._along) : 0) + root.gap / 2
+            width: (root.vertical ? root.frame.width : Math.round(entry.w * root._along)) - root.gap
+            height: (root.vertical ? Math.round(entry.w * root._along) : root.frame.height) - root.gap
             label: Math.round(entry.w * 100) + " %"
             active: picked
             opacity: later ? 0.5 : 1
@@ -143,15 +148,15 @@ Item {
 
             // The divider after the column. It changes the width of this column only.
             Loader {
-                anchors.left: parent.right
-                anchors.leftMargin: -width / 2 + root.gap / 2
-                anchors.verticalCenter: parent.verticalCenter
+                x: root.vertical ? (parent.width - width) / 2 : parent.width - width / 2 + root.gap / 2
+                y: root.vertical ? parent.height - height / 2 + root.gap / 2 : (parent.height - height) / 2
                 active: column.picked
 
                 sourceComponent: SplitHandle {
-                    label: "Width of column " + (column.index + 1)
+                    orientation: root.vertical ? Qt.Horizontal : Qt.Vertical
+                    label: "Size of column " + (column.index + 1)
                     onMoved: delta => root._set(column.index, {
-                            "w": Math.max(0.1, Math.min(1, column.entry.w + delta / root.frame.width))
+                            "w": Math.max(0.1, Math.min(1, column.entry.w + delta / root._along))
                         })
                     onNudged: direction => root._set(column.index, {
                             "w": Math.max(0.1, Math.min(1, column.entry.w + direction * 0.01))
@@ -159,22 +164,23 @@ Item {
                 }
             }
 
+            // The actions of the column. In a strip that goes down the screen, a row is short, so
+            // the actions are at its right end and not below its number.
             Loader {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Metrics.space12
+                x: root.vertical ? parent.width - width - Metrics.space12 : (parent.width - width) / 2
+                y: root.vertical ? (parent.height - height) / 2 : parent.height - height - Metrics.space12
                 active: column.picked
 
                 sourceComponent: ZoneTools {
                     tools: [
                         {
                             "id": "start",
-                            "icon": "chevronLeft",
+                            "icon": root.vertical ? "chevronUp" : "chevronLeft",
                             "text": "Move toward the start"
                         },
                         {
                             "id": "end",
-                            "icon": "chevronRight",
+                            "icon": root.vertical ? "chevronDown" : "chevronRight",
                             "text": "Move toward the end"
                         },
                         {

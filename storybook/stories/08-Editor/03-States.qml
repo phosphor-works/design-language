@@ -62,4 +62,23 @@ Story {
             dirty: true
         }
     }
+
+    Variant {
+        name: "A save that did not work: the message has the cause and one action"
+
+        EditorScene {
+            dirty: true
+            toast: "The layout is not saved: the disk is full"
+            toastAction: "Save again"
+        }
+    }
+
+    Variant {
+        name: "A layout must have a name: Save is off while the field is empty"
+
+        EditorScene {
+            name: ""
+            dirty: true
+        }
+    }
 }
