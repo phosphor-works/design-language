@@ -57,32 +57,110 @@ Story {
         }
     ]
 
+    // The dock has three groups: the pinned apps, the other apps that run, and the places.
+    readonly property var dock: apps.slice(0, 5).concat([
+        {
+            "separator": true
+        },
+        apps[5],
+        {
+            "separator": true
+        },
+        {
+            "name": "Downloads",
+            "iconName": "download"
+        },
+        {
+            "name": "Trash",
+            "iconName": "trash"
+        }
+    ])
+
     Component {
         id: sampleArt
 
-        AppIconSample {
-            kind: parent.app ? parent.app.sample ?? "browser" : "browser"
-            size: parent.width
+        // A place has a line icon of the set, and an app has an icon with its own colors.
+        Item {
+            AppIconSample {
+                anchors.fill: parent
+                visible: parent.parent.app && parent.parent.app.sample !== undefined
+                kind: parent.parent.app ? parent.parent.app.sample ?? "browser" : "browser"
+                size: parent.width
+            }
+
+            Icon {
+                anchors.centerIn: parent
+                visible: parent.parent.app && parent.parent.app.sample === undefined
+                name: parent.parent.app ? parent.parent.app.iconName ?? "" : ""
+                size: parent.width * 0.7
+                color: Theme.muted
+            }
         }
     }
 
     Variant {
-        name: "The dock at the bottom edge of the screen"
+        name: "Three groups with a line between them: the pinned apps, the other apps that run, the places"
 
         Dock {
             width: 760
-            model: story.apps
+            model: story.dock
             art: sampleArt
         }
     }
 
     Variant {
-        name: "The windows of an app open above its icon"
+        name: "The icons near the pointer are larger, and the app below the pointer shows its name"
+
+        Dock {
+            width: 760
+            height: 150
+            model: story.dock
+            art: sampleArt
+            pointer: 200
+        }
+    }
+
+    Variant {
+        name: "With no larger icons, for a user who turned them off"
+
+        Dock {
+            width: 760
+            height: 130
+            model: story.dock
+            art: sampleArt
+            magnify: 1
+            pointer: 200
+        }
+    }
+
+    Variant {
+        name: "The states of an app: starts, has a task, has new items, needs the user"
+
+        Dock {
+            width: 560
+            magnify: 1
+            art: sampleArt
+            model: [Object.assign({}, story.apps[2], {
+                    "launching": true
+                }), Object.assign({}, story.apps[1], {
+                    "progress": 0.6
+                }), Object.assign({}, story.apps[3], {
+                    "attention": false,
+                    "count": 4
+                }), Object.assign({}, story.apps[4], {
+                    "running": true,
+                    "attention": true
+                })]
+        }
+    }
+
+    Variant {
+        name: "The windows of an app open above its icon, as one shape with the dock"
 
         Dock {
             width: 760
             height: 290
-            model: story.apps
+            model: story.dock
             art: sampleArt
             open: 1
             contentWidth: windows.width
@@ -100,8 +178,8 @@ Story {
         name: "More apps than the dock holds: one button for the others"
 
         Dock {
-            width: 280
-            model: story.apps
+            width: 340
+            model: story.dock
             art: sampleArt
         }
     }
@@ -125,59 +203,8 @@ Story {
             Dock {
                 anchors.bottom: parent.bottom
                 width: parent.width
-                model: story.apps
+                model: story.dock
                 art: sampleArt
-            }
-        }
-    }
-
-    Variant {
-        name: "One app: at rest, running, with more windows, with the focus, with the badge"
-
-        Row {
-            spacing: Metrics.gap
-
-            AppButton {
-                size: 40
-                art: sampleArt
-                app: story.apps[2]
-                text: "Files"
-            }
-
-            AppButton {
-                size: 40
-                art: sampleArt
-                app: story.apps[5]
-                text: "Kate"
-                running: true
-            }
-
-            AppButton {
-                size: 40
-                art: sampleArt
-                app: story.apps[1]
-                text: "Firefox"
-                running: true
-                windows: 3
-            }
-
-            AppButton {
-                size: 40
-                art: sampleArt
-                app: story.apps[0]
-                text: "Afterglow"
-                running: true
-                windows: 2
-                focused: true
-            }
-
-            AppButton {
-                size: 40
-                art: sampleArt
-                app: story.apps[3]
-                text: "Messages"
-                running: true
-                attention: true
             }
         }
     }
@@ -188,10 +215,10 @@ Story {
         Dock {
             edge: "left"
             width: 600
-            height: 440
-            model: story.apps
+            height: 560
+            model: story.dock
             art: sampleArt
-            open: 5
+            open: 6
             contentWidth: sideWindows.width
             contentHeight: sideWindows.height
 
@@ -204,13 +231,15 @@ Story {
     }
 
     Variant {
-        name: "At the right edge"
+        name: "At the right edge, with the pointer on an app"
 
         Dock {
             edge: "right"
-            height: 440
-            model: story.apps
+            width: 220
+            height: 600
+            model: story.dock
             art: sampleArt
+            pointer: 150
         }
     }
 
