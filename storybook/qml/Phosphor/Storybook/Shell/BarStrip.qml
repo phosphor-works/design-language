@@ -235,20 +235,28 @@ Item {
         Item {
             id: content
 
-            width: root.appsMore ? moreApps.width : root.appOpen !== "" ? windows.width : root.hidden.length > 0 ? rest.width : quick.width
-            implicitHeight: root.appsMore ? moreApps.height : root.appOpen !== "" ? windows.height : root.hidden.length > 0 ? rest.height : quick.implicitHeight
+            // Only the panel that is open exists. A bar with no open panel makes none of them.
+            readonly property Item shown: root.appsMore ? moreApps : root.appOpen !== "" ? windows.item : root.hidden.length > 0 ? rest : quick.item
 
-            QuickPanel {
+            width: shown ? shown.width : 0
+            implicitHeight: shown ? (shown === quick.item ? shown.implicitHeight : shown.height) : 0
+
+            Loader {
                 id: quick
 
-                visible: root.hidden.length === 0 && root.appOpen === "" && !root.appsMore
+                active: root.panel && root.hidden.length === 0 && root.appOpen === "" && !root.appsMore
+
+                sourceComponent: QuickPanel {}
             }
 
-            AppWindowsPanel {
+            Loader {
                 id: windows
 
-                visible: root.appOpen !== ""
-                app: root._openApp
+                active: root.appOpen !== ""
+
+                sourceComponent: AppWindowsPanel {
+                    app: root._openApp
+                }
             }
 
             // The apps that the row has no space for, with the same states.
