@@ -62,4 +62,47 @@ Story {
             panel: true
         }
     }
+
+    Variant {
+        name: "At the left edge: the controls are in a column, and a panel opens at the right of the bar"
+
+        SideBar {
+            panel: true
+            apps: [
+                {
+                    "name": "Afterglow",
+                    "iconName": "terminal",
+                    "running": true,
+                    "focused": true
+                },
+                {
+                    "name": "Firefox",
+                    "iconName": "globe",
+                    "running": true,
+                    "windows": 3
+                },
+                {
+                    "name": "Files",
+                    "iconName": "folder"
+                }
+            ]
+        }
+    }
+
+    Variant {
+        name: "At the right edge: the panel opens at the left of the bar"
+
+        SideBar {
+            edge: "right"
+            panel: true
+        }
+    }
+
+    Variant {
+        name: "A bar at the side with no panel"
+
+        SideBar {
+            implicitHeight: 420
+        }
+    }
 }

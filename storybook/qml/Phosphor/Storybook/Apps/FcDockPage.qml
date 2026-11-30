@@ -36,7 +36,7 @@ Column {
 
                 Segmented {
                     label: "Edge of the screen"
-                    options: ["Bottom", "Top"].map(name => ({
+                    options: ["Bottom", "Top", "Left", "Right"].map(name => ({
                                 "value": name,
                                 "text": name
                             }))

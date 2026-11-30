@@ -181,4 +181,99 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "At the left edge: the apps are a column, and the windows open at the right"
+
+        Dock {
+            edge: "left"
+            width: 600
+            height: 440
+            model: story.apps
+            art: sampleArt
+            open: 1
+            contentWidth: sideWindows.width
+            contentHeight: sideWindows.height
+
+            AppWindowsPanel {
+                id: sideWindows
+
+                app: story.apps[5]
+            }
+        }
+    }
+
+    Variant {
+        name: "At the right edge"
+
+        Dock {
+            edge: "right"
+            height: 440
+            model: story.apps
+            art: sampleArt
+        }
+    }
+
+    Variant {
+        name: "A dock that hides: a window covers its place, and the dock is past the edge"
+
+        Rectangle {
+            width: 560
+            height: 300
+            radius: Metrics.radiusControl
+            color: Theme.desktop
+            border.width: Metrics.lineWidth
+            border.color: Theme.line
+            clip: true
+
+            WindowFrame {
+                x: Metrics.space8
+                y: Metrics.space8
+                width: parent.width - 2 * Metrics.space8
+                height: parent.height - 2 * Metrics.space8
+                icon: "globe"
+                title: "Firefox"
+                focused: true
+            }
+
+            Dock {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                model: story.apps
+                art: sampleArt
+                hidden: true
+            }
+        }
+    }
+
+    Variant {
+        name: "The pointer is at the edge: the dock comes back, above the window"
+
+        Rectangle {
+            width: 560
+            height: 300
+            radius: Metrics.radiusControl
+            color: Theme.desktop
+            border.width: Metrics.lineWidth
+            border.color: Theme.line
+            clip: true
+
+            WindowFrame {
+                x: Metrics.space8
+                y: Metrics.space8
+                width: parent.width - 2 * Metrics.space8
+                height: parent.height - 2 * Metrics.space8
+                icon: "globe"
+                title: "Firefox"
+                focused: true
+            }
+
+            Dock {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                model: story.apps
+                art: sampleArt
+            }
+        }
+    }
 }
