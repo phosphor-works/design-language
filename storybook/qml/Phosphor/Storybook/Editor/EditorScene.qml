@@ -210,6 +210,7 @@ Rectangle {
         });
         _put(next);
         readout = _share(right - left) + " × " + _share(bottom - top);
+        readoutEnd.restart();
     }
 
     // Moves an edge that two or more zones have in common.
@@ -294,6 +295,14 @@ Rectangle {
 
     implicitWidth: 1180
     implicitHeight: 664
+
+    // The value of a change of size goes away a moment after the last change.
+    Timer {
+        id: readoutEnd
+
+        interval: 700
+        onTriggered: root.readout = ""
+    }
     radius: Metrics.radiusControl
     color: Theme.desktop
     border.width: Metrics.lineWidth
@@ -335,18 +344,23 @@ Rectangle {
         }
     }
 
-    EmptyState {
+    // A part that does not show does not exist. A page of the storybook has many editors, and
+    // each of them then costs only what it shows.
+    Loader {
         anchors.centerIn: parent
         width: 320
         height: 180
-        visible: !root.isTemplate && root.zones.length === 0
-        iconName: "zones"
-        text: "No zones"
+        active: !root.isTemplate && root.zones.length === 0
 
-        Button {
-            text: "Add a zone"
-            icon.name: "plus"
-            onClicked: root.act("add")
+        sourceComponent: EmptyState {
+            iconName: "zones"
+            text: "No zones"
+
+            Button {
+                text: "Add a zone"
+                icon.name: "plus"
+                onClicked: root.act("add")
+            }
         }
     }
 
@@ -408,11 +422,13 @@ Rectangle {
                 }
             }
 
-            ResizeHandles {
-                visible: root.editable && zone.picked && root.selection.length === 1
-                onMoved: (handle, dx, dy) => root.resizeZone(zone.index, handle, dx / root.width, dy / root.height)
-                onCurrentChanged: if (current === "")
-                    root.readout = ""
+            Loader {
+                anchors.fill: parent
+                active: root.editable && zone.picked && root.selection.length === 1
+
+                sourceComponent: ResizeHandles {
+                    onMoved: (handle, dx, dy) => root.resizeZone(zone.index, handle, dx / root.width, dy / root.height)
+                }
             }
         }
     }
@@ -443,15 +459,18 @@ Rectangle {
         }
     }
 
-    StripCanvas {
+    Loader {
         anchors.fill: parent
-        visible: root.isTemplate
-        columns: root.columns
-        selected: root.column
-        onPicked: index => root.column = index
-        onChanged: columns => {
-            root.columns = columns;
-            root.dirty = true;
+        active: root.isTemplate
+
+        sourceComponent: StripCanvas {
+            columns: root.columns
+            selected: root.column
+            onPicked: index => root.column = index
+            onChanged: columns => {
+                root.columns = columns;
+                root.dirty = true;
+            }
         }
     }
 
@@ -520,67 +539,70 @@ Rectangle {
 
     // The actions of the selection, at the bottom of the selection. The bar of the editor is at
     // the top of the screen, so the row is never below the bar.
-    ZoneTools {
+    Loader {
         id: tools
 
-        visible: root.editable && !root.isTemplate && root.selection.length > 0 && root.readout === "" && root.menuAt.x < 0
+        active: root.editable && !root.isTemplate && root.selection.length > 0 && root.readout === "" && root.menuAt.x < 0
         x: Math.round(Math.max(Metrics.space8, Math.min(root.width - width - Metrics.space8, root._box.x + (root._box.width - width) / 2)))
         y: Math.round(root._box.y + root._box.height - height - Metrics.space12)
-        count: root.selection.length
-        current: root.inspector ? "properties" : ""
-        tools: root.selection.length > 1 ? [
-            {
-                "id": "properties",
-                "icon": "palette",
-                "text": "Colors of the selected zones"
-            },
-            {
-                "id": "delete",
-                "icon": "trash",
-                "text": "Delete the selected zones"
-            }
-        ] : [
-            {
-                "id": "splitRight",
-                "icon": "splitRight",
-                "text": "Split into a left and a right zone"
-            },
-            {
-                "id": "splitDown",
-                "icon": "splitDown",
-                "text": "Split into a top and a bottom zone"
-            },
-            {
-                "id": "fill",
-                "icon": "expand",
-                "text": "Fill the free space"
-            },
-            {
-                "id": "duplicate",
-                "icon": "copy",
-                "text": "Duplicate the zone"
-            },
-            {
-                "line": true
-            },
-            {
-                "id": "properties",
-                "icon": "tune",
-                "text": "Properties of the zone"
-            },
-            {
-                "id": "delete",
-                "icon": "trash",
-                "text": "Delete the zone"
-            }
-        ]
-        onPicked: id => root.act(id)
+
+        sourceComponent: ZoneTools {
+            count: root.selection.length
+            current: root.inspector ? "properties" : ""
+            tools: root.selection.length > 1 ? [
+                {
+                    "id": "properties",
+                    "icon": "palette",
+                    "text": "Colors of the selected zones"
+                },
+                {
+                    "id": "delete",
+                    "icon": "trash",
+                    "text": "Delete the selected zones"
+                }
+            ] : [
+                {
+                    "id": "splitRight",
+                    "icon": "splitRight",
+                    "text": "Split into a left and a right zone"
+                },
+                {
+                    "id": "splitDown",
+                    "icon": "splitDown",
+                    "text": "Split into a top and a bottom zone"
+                },
+                {
+                    "id": "fill",
+                    "icon": "expand",
+                    "text": "Fill the free space"
+                },
+                {
+                    "id": "duplicate",
+                    "icon": "copy",
+                    "text": "Duplicate the zone"
+                },
+                {
+                    "line": true
+                },
+                {
+                    "id": "properties",
+                    "icon": "tune",
+                    "text": "Properties of the zone"
+                },
+                {
+                    "id": "delete",
+                    "icon": "trash",
+                    "text": "Delete the zone"
+                }
+            ]
+            onPicked: id => root.act(id)
+        }
     }
 
     // The card is at the side of the selection that has more space, so that the user sees the
     // zone while its properties change. A selection that leaves no space at a side has the card
     // above the row of its actions. The card stays below the bar.
-    ZoneInspector {
+    Loader {
         id: card
 
         readonly property real after: root.width - root._box.x - root._box.width
@@ -588,20 +610,25 @@ Rectangle {
         readonly property bool beside: Math.max(after, before) >= width + 2 * Metrics.space8
         readonly property real least: body.bar.y + body.bar.height + Metrics.space8
 
-        visible: tools.visible && root.inspector
+        active: tools.active && root.inspector
         x: Math.round(!beside ? Math.max(Metrics.space8, Math.min(root.width - width - Metrics.space8, tools.x + (tools.width - width) / 2)) : after >= before ? root._box.x + root._box.width + Metrics.space8 : root._box.x - width - Metrics.space8)
         y: Math.round(Math.max(least, Math.min(root.height - height - Metrics.space8, beside ? root._box.y + root._box.height - height : tools.y - height - Metrics.space8)))
-        zone: root.zones[root.selection[0] ?? 0] ?? ({})
-        number: (root.selection[0] ?? 0) + 1
-        many: root.selection.length > 1
-        tab: root.inspectorTab
-        ownColors: root.ownColors
+
+        sourceComponent: ZoneInspector {
+            zone: root.zones[root.selection[0] ?? 0] ?? ({})
+            number: (root.selection[0] ?? 0) + 1
+            many: root.selection.length > 1
+            tab: root.inspectorTab
+            ownColors: root.ownColors
+        }
     }
 
-    ZoneMenu {
-        visible: root.menuAt.x >= 0
+    Loader {
+        active: root.menuAt.x >= 0
         x: Math.min(root.width - width - Metrics.space8, root.menuAt.x)
         y: Math.min(root.height - height - Metrics.space8, root.menuAt.y)
+
+        sourceComponent: ZoneMenu {}
     }
 
     // The bar and its panel, as one shape.
@@ -822,44 +849,51 @@ Rectangle {
         }
     }
 
-    Toast {
+    Loader {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Metrics.space20
-        text: root.toast
-        shown: root.toast !== ""
-        duration: 0
+        active: root.toast !== ""
+
+        sourceComponent: Toast {
+            text: root.toast
+            shown: true
+            duration: 0
+        }
     }
 
     // The question before the editor closes with changes.
-    Rectangle {
+    Loader {
         anchors.fill: parent
-        radius: parent.radius
-        visible: root.confirm
-        color: Theme.shade
+        active: root.confirm
 
-        TapHandler {
-            gesturePolicy: TapHandler.WithinBounds
-        }
+        sourceComponent: Rectangle {
+            radius: root.radius
+            color: Theme.shade
 
-        PzDialog {
-            anchors.centerIn: parent
-            width: 420
-            title: "Save the changes to " + root.name + "?"
-            acceptText: "Save"
-            extra: Button {
-                flat: true
-                text: "Discard"
+            TapHandler {
+                gesturePolicy: TapHandler.WithinBounds
             }
 
-            Text {
-                width: parent.width
-                visible: root.next !== ""
-                wrapMode: Text.WordWrap
-                text: "Then " + root.next + "."
-                color: Theme.muted
-                font.family: Metrics.fontUi
-                font.pixelSize: Metrics.textBody
+            PzDialog {
+                anchors.centerIn: parent
+                width: 420
+                title: "Save the changes to " + root.name + "?"
+                acceptText: "Save"
+                extra: Button {
+                    flat: true
+                    text: "Discard"
+                }
+
+                Text {
+                    width: parent.width
+                    visible: root.next !== ""
+                    wrapMode: Text.WordWrap
+                    text: "Then " + root.next + "."
+                    color: Theme.muted
+                    font.family: Metrics.fontUi
+                    font.pixelSize: Metrics.textBody
+                }
             }
         }
     }

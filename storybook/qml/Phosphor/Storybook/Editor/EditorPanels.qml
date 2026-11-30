@@ -21,7 +21,8 @@ Item {
     signal picked(string id)
     signal opened(string panel)
 
-    readonly property Item _current: panel === "screens" ? screens : panel === "templates" ? templates : panel === "snap" ? snap : panel === "settings" ? (template ? strip : settings) : panel === "show" ? show : panel === "more" ? more : panel === "keys" ? keys : null
+    // Only the panel that shows exists. A panel that is closed costs nothing.
+    readonly property Component _current: panel === "screens" ? screens : panel === "templates" ? templates : panel === "snap" ? snap : panel === "settings" ? (template ? strip : settings) : panel === "show" ? show : panel === "more" ? more : panel === "keys" ? keys : null
     readonly property var _starts: [
         {
             "name": "Columns 2",
@@ -54,8 +55,14 @@ Item {
     ]
     readonly property var _keys: [["Save", ["Ctrl", "S"]], ["Close", ["Esc"]], ["Undo", ["Ctrl", "Z"]], ["Redo", ["Ctrl", "Shift", "Z"]], ["Select all zones", ["Ctrl", "A"]], ["Next zone", ["Ctrl", "Tab"]], ["Move the zone", ["Arrows"]], ["Change the size", ["Shift", "Arrows"]], ["Split right", ["Ctrl", "Shift", "H"]], ["Split down", ["Ctrl", "Alt", "V"]], ["Fill the free space", ["Ctrl", "Shift", "F"]], ["Duplicate", ["Ctrl", "D"]], ["Delete", ["Del"]], ["Hide the bar", ["F11"]]]
 
-    width: _current ? _current.width : 0
-    implicitHeight: _current ? _current.height : 0
+    width: slot.item ? slot.item.width : 0
+    implicitHeight: slot.item ? slot.item.height : 0
+
+    Loader {
+        id: slot
+
+        sourceComponent: root._current
+    }
 
     // A press on the panel stays in the panel, and the panel stays open.
     TapHandler {
@@ -63,140 +70,143 @@ Item {
     }
 
     // The screen that the editor is on. A layout can be different on each screen.
-    Item {
+    Component {
         id: screens
 
-        visible: root.panel === "screens"
-        width: 380
-        height: map.height + 2 * Metrics.pad
+        Item {
+            width: 380
+            height: map.height + 2 * Metrics.pad
 
-        ScreenMap {
-            id: map
+            ScreenMap {
+                id: map
 
-            x: Metrics.pad
-            y: Metrics.pad
-            width: parent.width - 2 * Metrics.pad
-            height: 150
-            label: "Screen of the editor"
-            current: root.screen
-            screens: [
-                {
-                    "name": "DP-1",
-                    "x": 0,
-                    "y": 0,
-                    "width": 2560,
-                    "height": 1440
-                },
-                {
-                    "name": "DP-2",
-                    "x": 2560,
-                    "y": 180,
-                    "width": 1920,
-                    "height": 1080
-                }
-            ]
-            onPicked: name => root.screen = name
+                x: Metrics.pad
+                y: Metrics.pad
+                width: parent.width - 2 * Metrics.pad
+                height: 150
+                label: "Screen of the editor"
+                current: root.screen
+                screens: [
+                    {
+                        "name": "DP-1",
+                        "x": 0,
+                        "y": 0,
+                        "width": 2560,
+                        "height": 1440
+                    },
+                    {
+                        "name": "DP-2",
+                        "x": 2560,
+                        "y": 180,
+                        "width": 1920,
+                        "height": 1080
+                    }
+                ]
+                onPicked: name => root.screen = name
+            }
         }
     }
 
     // A set of zones to start from. Each of them is a picture.
-    Item {
+    Component {
         id: templates
 
-        visible: root.panel === "templates"
-        width: cards.width + 2 * Metrics.pad
-        height: cards.height + 2 * Metrics.pad
+        Item {
+            width: cards.width + 2 * Metrics.pad
+            height: cards.height + 2 * Metrics.pad
 
-        Grid {
-            id: cards
+            Grid {
+                id: cards
 
-            x: Metrics.pad
-            y: Metrics.pad
-            columns: 4
-            spacing: Metrics.gap
+                x: Metrics.pad
+                y: Metrics.pad
+                columns: 4
+                spacing: Metrics.gap
 
-            Repeater {
-                model: root._starts
+                Repeater {
+                    model: root._starts
 
-                LayoutCard {
-                    required property var modelData
+                    LayoutCard {
+                        required property var modelData
 
-                    previewWidth: 116
-                    text: modelData.name
-                    zones: PlacementSamples.preview(modelData.zones, [], false)
-                    onClicked: root.picked(modelData.name)
+                        previewWidth: 116
+                        text: modelData.name
+                        zones: PlacementSamples.preview(modelData.zones, [], false)
+                        onClicked: root.picked(modelData.name)
+                    }
                 }
             }
         }
     }
 
     // The positions that a zone stops at during a move.
-    Column {
+    Component {
         id: snap
 
-        visible: root.panel === "snap"
-        width: 360
-        padding: Metrics.pad
-        spacing: Metrics.gapLoose
+        Column {
+            width: 360
+            padding: Metrics.pad
+            spacing: Metrics.gapLoose
 
-        SettingGroup {
-            width: parent.width - 2 * Metrics.pad
+            SettingGroup {
+                width: parent.width - 2 * Metrics.pad
 
-            SettingRow {
-                text: "Edges of zones"
+                SettingRow {
+                    text: "Edges of zones"
 
-                Switch {
-                    checked: true
-                    Accessible.name: "Edges of zones"
+                    Switch {
+                        checked: true
+                        Accessible.name: "Edges of zones"
+                    }
                 }
-            }
 
-            SettingRow {
-                text: "Grid"
+                SettingRow {
+                    text: "Grid"
 
-                Switch {
-                    id: gridSwitch
+                    Switch {
+                        id: gridSwitch
 
-                    checked: true
-                    Accessible.name: "Grid"
+                        checked: true
+                        Accessible.name: "Grid"
+                    }
                 }
-            }
 
-            SettingRow {
-                text: "Step across"
-                enabled: gridSwitch.checked
+                SettingRow {
+                    text: "Step across"
+                    enabled: gridSwitch.checked
 
-                Slider {
-                    implicitWidth: 130
-                    from: 1
-                    to: 50
-                    value: 10
-                    suffix: "%"
-                    Accessible.name: "Step across"
+                    Slider {
+                        implicitWidth: 130
+                        from: 1
+                        to: 50
+                        value: 10
+                        suffix: "%"
+                        Accessible.name: "Step across"
+                    }
                 }
-            }
 
-            SettingRow {
-                text: "Step down"
-                enabled: gridSwitch.checked
+                SettingRow {
+                    text: "Step down"
+                    enabled: gridSwitch.checked
 
-                Slider {
-                    implicitWidth: 130
-                    from: 1
-                    to: 50
-                    value: 10
-                    suffix: "%"
-                    Accessible.name: "Step down"
+                    Slider {
+                        implicitWidth: 130
+                        from: 1
+                        to: 50
+                        value: 10
+                        suffix: "%"
+                        Accessible.name: "Step down"
+                    }
                 }
-            }
 
-            SettingRow {
-                text: "Grid lines"
-                enabled: gridSwitch.checked
+                SettingRow {
+                    text: "Grid lines"
+                    enabled: gridSwitch.checked
 
-                Switch {
-                    checked: true
-                    Accessible.name: "Grid lines"
+                    Switch {
+                        checked: true
+                        Accessible.name: "Grid lines"
+                    }
                 }
             }
         }
@@ -204,116 +214,117 @@ Item {
 
     // The settings of this layout only. A row that is different from the settings of all layouts
     // shows the button that puts the value back.
-    Column {
+    Component {
         id: settings
 
-        visible: root.panel === "settings" && !root.template
-        width: 440
-        padding: Metrics.pad
-        spacing: Metrics.gapLoose
+        Column {
+            width: 440
+            padding: Metrics.pad
+            spacing: Metrics.gapLoose
 
-        SettingGroup {
-            width: parent.width - 2 * Metrics.pad
-
-            SettingRow {
-                text: "Gap between zones"
-                modified: true
-
-                SpinBox {
-                    to: 64
-                    value: 12
-                    suffix: "px"
-                    Accessible.name: "Gap between zones"
-                }
-            }
-
-            SettingRow {
-                text: "Gap at the edges"
-                visible: !root.eachSide
-
-                SpinBox {
-                    to: 64
-                    value: 8
-                    suffix: "px"
-                    Accessible.name: "Gap at the edges"
-                }
-            }
-
-            SettingRow {
-                text: "A gap for each edge"
-
-                Switch {
-                    checked: root.eachSide
-                    Accessible.name: "A gap for each edge"
-                    onToggled: root.eachSide = checked
-                }
-            }
-
-            Repeater {
-                model: root.eachSide ? ["Top", "Bottom", "Left", "Right"] : []
+            SettingGroup {
+                width: parent.width - 2 * Metrics.pad
 
                 SettingRow {
-                    required property string modelData
-
-                    text: modelData
-                    modified: modelData === "Top"
+                    text: "Gap between zones"
+                    modified: true
 
                     SpinBox {
                         to: 64
-                        value: parent.parent.modelData === "Top" ? 48 : 8
+                        value: 12
                         suffix: "px"
-                        Accessible.name: parent.parent.modelData
+                        Accessible.name: "Gap between zones"
+                    }
+                }
+
+                SettingRow {
+                    text: "Gap at the edges"
+                    visible: !root.eachSide
+
+                    SpinBox {
+                        to: 64
+                        value: 8
+                        suffix: "px"
+                        Accessible.name: "Gap at the edges"
+                    }
+                }
+
+                SettingRow {
+                    text: "A gap for each edge"
+
+                    Switch {
+                        checked: root.eachSide
+                        Accessible.name: "A gap for each edge"
+                        onToggled: root.eachSide = checked
+                    }
+                }
+
+                Repeater {
+                    model: root.eachSide ? ["Top", "Bottom", "Left", "Right"] : []
+
+                    SettingRow {
+                        required property string modelData
+
+                        text: modelData
+                        modified: modelData === "Top"
+
+                        SpinBox {
+                            to: 64
+                            value: parent.parent.modelData === "Top" ? 48 : 8
+                            suffix: "px"
+                            Accessible.name: parent.parent.modelData
+                        }
                     }
                 }
             }
-        }
 
-        SettingGroup {
-            width: parent.width - 2 * Metrics.pad
+            SettingGroup {
+                width: parent.width - 2 * Metrics.pad
 
-            SettingRow {
-                text: "Overlay"
+                SettingRow {
+                    text: "Overlay"
 
-                Segmented {
-                    label: "Overlay of the zones"
-                    options: ["All layouts", "Full", "Compact"].map(name => ({
-                                "value": name,
-                                "text": name
-                            }))
-                    value: "All layouts"
+                    Segmented {
+                        label: "Overlay of the zones"
+                        options: ["All layouts", "Full", "Compact"].map(name => ({
+                                    "value": name,
+                                    "text": name
+                                }))
+                        value: "All layouts"
+                    }
+                }
+
+                SettingRow {
+                    text: "Shape of the screen"
+
+                    Segmented {
+                        label: "Shape of the screen"
+                        options: ["Any", "16:9", "21:9", "32:9", "9:16"].map(name => ({
+                                    "value": name,
+                                    "text": name
+                                }))
+                        value: "Any"
+                    }
                 }
             }
 
-            SettingRow {
-                text: "Shape of the screen"
+            SettingGroup {
+                width: parent.width - 2 * Metrics.pad
 
-                Segmented {
-                    label: "Shape of the screen"
-                    options: ["Any", "16:9", "21:9", "32:9", "9:16"].map(name => ({
-                                "value": name,
-                                "text": name
-                            }))
-                    value: "Any"
+                SettingRow {
+                    text: "Area behind panels"
+
+                    Switch {
+                        Accessible.name: "Area behind panels"
+                    }
                 }
-            }
-        }
 
-        SettingGroup {
-            width: parent.width - 2 * Metrics.pad
+                SettingRow {
+                    text: "Fixed sizes in physical pixels"
 
-            SettingRow {
-                text: "Area behind panels"
-
-                Switch {
-                    Accessible.name: "Area behind panels"
-                }
-            }
-
-            SettingRow {
-                text: "Fixed sizes in physical pixels"
-
-                Switch {
-                    Accessible.name: "Fixed sizes in physical pixels"
+                    Switch {
+                        Accessible.name: "Fixed sizes in physical pixels"
+                    }
                 }
             }
         }
@@ -321,103 +332,104 @@ Item {
 
     // The settings of a template of a scrolling strip: the columns that come after the first
     // columns, and the sizes that the user steps through.
-    Column {
+    Component {
         id: strip
 
-        visible: root.panel === "settings" && root.template
-        width: 460
-        padding: Metrics.pad
-        spacing: Metrics.gapLoose
+        Column {
+            width: 460
+            padding: Metrics.pad
+            spacing: Metrics.gapLoose
 
-        TextField {
-            width: parent.width - 2 * Metrics.pad
-            text: "A wide column for work, and a narrow column at each side"
-            placeholderText: "Description"
-            Accessible.name: "Description"
-        }
+            TextField {
+                width: parent.width - 2 * Metrics.pad
+                text: "A wide column for work, and a narrow column at each side"
+                placeholderText: "Description"
+                Accessible.name: "Description"
+            }
 
-        SettingSection {
-            width: parent.width - 2 * Metrics.pad
-            text: "Later columns"
+            SettingSection {
+                width: parent.width - 2 * Metrics.pad
+                text: "Later columns"
 
-            SettingGroup {
-                width: parent.width
+                SettingGroup {
+                    width: parent.width
 
-                SettingRow {
-                    text: "Width"
+                    SettingRow {
+                        text: "Width"
 
-                    Segmented {
-                        label: "Width of a later column"
-                        options: ["Share", "Pixels", "Window", "Preset"].map(name => ({
-                                    "value": name,
-                                    "text": name
-                                }))
-                        value: "Share"
+                        Segmented {
+                            label: "Width of a later column"
+                            options: ["Share", "Pixels", "Window", "Preset"].map(name => ({
+                                        "value": name,
+                                        "text": name
+                                    }))
+                            value: "Share"
+                        }
                     }
-                }
 
-                SettingRow {
-                    text: "Share of the screen"
+                    SettingRow {
+                        text: "Share of the screen"
 
-                    SpinBox {
-                        from: 5
-                        to: 100
-                        value: 50
-                        suffix: "%"
-                        Accessible.name: "Share of the screen"
+                        SpinBox {
+                            from: 5
+                            to: 100
+                            value: 50
+                            suffix: "%"
+                            Accessible.name: "Share of the screen"
+                        }
                     }
-                }
 
-                SettingRow {
-                    text: "Windows"
+                    SettingRow {
+                        text: "Windows"
 
-                    Segmented {
-                        label: "Windows of a later column"
-                        options: ["Stacked", "Tabbed"].map(name => ({
-                                    "value": name,
-                                    "text": name
-                                }))
-                        value: "Stacked"
+                        Segmented {
+                            label: "Windows of a later column"
+                            options: ["Stacked", "Tabbed"].map(name => ({
+                                        "value": name,
+                                        "text": name
+                                    }))
+                            value: "Stacked"
+                        }
                     }
                 }
             }
-        }
 
-        SettingSection {
-            width: parent.width - 2 * Metrics.pad
-            text: "Size presets"
+            SettingSection {
+                width: parent.width - 2 * Metrics.pad
+                text: "Size presets"
 
-            SettingGroup {
-                width: parent.width
+                SettingGroup {
+                    width: parent.width
 
-                Repeater {
-                    model: [["Widths", [33, 50, 67]], ["Heights", [50, 100]]]
+                    Repeater {
+                        model: [["Widths", [33, 50, 67]], ["Heights", [50, 100]]]
 
-                    SettingRow {
-                        id: presets
+                        SettingRow {
+                            id: presets
 
-                        required property var modelData
+                            required property var modelData
 
-                        text: modelData[0]
+                            text: modelData[0]
 
-                        Row {
-                            spacing: Metrics.space6
+                            Row {
+                                spacing: Metrics.space6
 
-                            Repeater {
-                                model: presets.modelData[1]
+                                Repeater {
+                                    model: presets.modelData[1]
 
-                                Chip {
-                                    required property int modelData
+                                    Chip {
+                                        required property int modelData
 
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData + " %"
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: modelData + " %"
+                                    }
                                 }
-                            }
 
-                            IconButton {
-                                anchors.verticalCenter: parent.verticalCenter
-                                iconName: "plus"
-                                text: "Add a size to " + presets.modelData[0]
+                                IconButton {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    iconName: "plus"
+                                    text: "Add a size to " + presets.modelData[0]
+                                }
                             }
                         }
                     }
@@ -427,54 +439,55 @@ Item {
     }
 
     // The places where the zone selector shows this layout. A check is a place that has it.
-    Column {
+    Component {
         id: show
 
-        visible: root.panel === "show"
-        width: 320
-        padding: Metrics.pad
-        spacing: Metrics.gapLoose
+        Column {
+            width: 320
+            padding: Metrics.pad
+            spacing: Metrics.gapLoose
 
-        Repeater {
-            model: [
-                {
-                    "name": "Screens",
-                    "icon": "screen",
-                    "items": [["DP-1", true], ["DP-2", true]]
-                },
-                {
-                    "name": "Desktops",
-                    "icon": "window",
-                    "items": [["Main", true], ["Code", true], ["Chat", false]]
-                },
-                {
-                    "name": "Activities",
-                    "icon": "layers",
-                    "items": [["Work", true], ["Home", false]]
-                }
-            ]
+            Repeater {
+                model: [
+                    {
+                        "name": "Screens",
+                        "icon": "screen",
+                        "items": [["DP-1", true], ["DP-2", true]]
+                    },
+                    {
+                        "name": "Desktops",
+                        "icon": "window",
+                        "items": [["Main", true], ["Code", true], ["Chat", false]]
+                    },
+                    {
+                        "name": "Activities",
+                        "icon": "layers",
+                        "items": [["Work", true], ["Home", false]]
+                    }
+                ]
 
-            SettingSection {
-                id: places
+                SettingSection {
+                    id: places
 
-                required property var modelData
+                    required property var modelData
 
-                width: parent.width - 2 * Metrics.pad
-                text: modelData.name
+                    width: parent.width - 2 * Metrics.pad
+                    text: modelData.name
 
-                Column {
-                    width: parent.width
+                    Column {
+                        width: parent.width
 
-                    Repeater {
-                        model: places.modelData.items
+                        Repeater {
+                            model: places.modelData.items
 
-                        ListRow {
-                            required property var modelData
+                            ListRow {
+                                required property var modelData
 
-                            width: parent.width
-                            icon: places.modelData.icon
-                            text: modelData[0]
-                            selected: modelData[1]
+                                width: parent.width
+                                icon: places.modelData.icon
+                                text: modelData[0]
+                                selected: modelData[1]
+                            }
                         }
                     }
                 }
@@ -483,120 +496,122 @@ Item {
     }
 
     // The actions that the user needs less.
-    Column {
+    Component {
         id: more
 
-        visible: root.panel === "more"
-        width: 300
-        padding: Metrics.pad
-        spacing: Metrics.gapLoose
-
         Column {
-            width: parent.width - 2 * Metrics.pad
+            width: 300
+            padding: Metrics.pad
+            spacing: Metrics.gapLoose
 
-            ListRow {
-                width: parent.width
-                visible: !root.template
-                icon: "download"
-                text: "Import"
-                onClicked: root.picked("import")
+            Column {
+                width: parent.width - 2 * Metrics.pad
+
+                ListRow {
+                    width: parent.width
+                    visible: !root.template
+                    icon: "download"
+                    text: "Import"
+                    onClicked: root.picked("import")
+                }
+
+                ListRow {
+                    width: parent.width
+                    visible: !root.template
+                    icon: "upload"
+                    text: "Export"
+                    onClicked: root.picked("export")
+                }
+
+                ListRow {
+                    width: parent.width
+                    icon: "keyboard"
+                    text: "Shortcuts"
+                    value: "F1"
+                    onClicked: root.opened("keys")
+                }
+
+                ListRow {
+                    width: parent.width
+                    icon: "fullscreen"
+                    text: "Hide the bar"
+                    value: "F11"
+                    onClicked: root.picked("hide")
+                }
             }
 
-            ListRow {
-                width: parent.width
-                visible: !root.template
-                icon: "upload"
-                text: "Export"
-                onClicked: root.picked("export")
-            }
+            SettingGroup {
+                width: parent.width - 2 * Metrics.pad
 
-            ListRow {
-                width: parent.width
-                icon: "keyboard"
-                text: "Shortcuts"
-                value: "F1"
-                onClicked: root.opened("keys")
-            }
+                SettingRow {
+                    text: "Desktop"
 
-            ListRow {
-                width: parent.width
-                icon: "fullscreen"
-                text: "Hide the bar"
-                value: "F11"
-                onClicked: root.picked("hide")
-            }
-        }
-
-        SettingGroup {
-            width: parent.width - 2 * Metrics.pad
-
-            SettingRow {
-                text: "Desktop"
-
-                Slider {
-                    implicitWidth: 120
-                    from: 0
-                    to: 100
-                    value: 40
-                    suffix: "%"
-                    Accessible.name: "How much of the desktop shows behind the editor"
+                    Slider {
+                        implicitWidth: 120
+                        from: 0
+                        to: 100
+                        value: 40
+                        suffix: "%"
+                        Accessible.name: "How much of the desktop shows behind the editor"
+                    }
                 }
             }
         }
     }
 
     // The shortcuts of the editor. The page opens in the same panel as the other actions.
-    Column {
+    Component {
         id: keys
 
-        visible: root.panel === "keys"
-        width: 560
-        padding: Metrics.pad
-        spacing: Metrics.space8
+        Column {
+            width: 560
+            padding: Metrics.pad
+            spacing: Metrics.space8
 
-        PanelHeader {
-            width: parent.width - 2 * Metrics.pad
-            text: "Shortcuts"
-            onBack: root.opened("more")
-        }
+            PanelHeader {
+                width: parent.width - 2 * Metrics.pad
+                text: "Shortcuts"
+                onBack: root.opened("more")
+            }
 
-        Grid {
-            width: parent.width - 2 * Metrics.pad
-            columns: 2
-            columnSpacing: Metrics.space20
-            rowSpacing: Metrics.space2
+            Grid {
+                width: parent.width - 2 * Metrics.pad
+                columns: 2
+                columnSpacing: Metrics.space20
+                rowSpacing: Metrics.space2
 
-            Repeater {
-                model: root._keys
+                Repeater {
+                    model: root._keys
 
-                Item {
-                    id: shortcut
+                    Item {
+                        id: shortcut
 
-                    required property var modelData
+                        required property var modelData
 
-                    width: (parent.width - Metrics.space20) / 2
-                    height: Metrics.controlHeight + Metrics.space4
+                        width: (parent.width - Metrics.space20) / 2
+                        height: Metrics.controlHeight + Metrics.space4
 
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: shortcut.modelData[0]
-                        color: Theme.text
-                        font.family: Metrics.fontUi
-                        font.pixelSize: Metrics.textBody
-                    }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: shortcut.modelData[0]
+                            color: Theme.text
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textBody
+                        }
 
-                    Row {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Metrics.space4
+                        Row {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Metrics.space4
 
-                        Repeater {
-                            model: shortcut.modelData[1]
+                            Repeater {
+                                model: shortcut.modelData[1]
 
-                            Keycap {
-                                required property string modelData
+                                Keycap {
+                                    required property string modelData
 
-                                text: modelData
+                                    text: modelData
+                                }
                             }
                         }
                     }
