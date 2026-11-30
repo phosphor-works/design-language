@@ -32,17 +32,17 @@ include_guard(GLOBAL)
 
 set(PHOSPHOR_DESIGN_DEPS phosphor-components phosphor-libs phosphor-shell-libs)
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "3cfe1b0e15f5004b9f7c995d6e95970ae3ae7e5a")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "https://github.com/phosphor-works/phosphor-components/archive/3cfe1b0e15f5004b9f7c995d6e95970ae3ae7e5a.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "3bf5c9d42b013a6042603cbb74c1982a83d4f032b0a5e86875bf471c4b02b533")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "0fc6afe197479b2bd0689359bc36915b8ae45452")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "https://github.com/phosphor-works/phosphor-components/archive/0fc6afe197479b2bd0689359bc36915b8ae45452.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "e3d1e49f58477eb1aaeedc22a059e7941eb5efcef01f3f8fb6519d5210171417")
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "a1f2acbbcf692b5acd57a553fe5725ad007406db")
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/a1f2acbbcf692b5acd57a553fe5725ad007406db.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "18b940b2bbf923c4bee4aead69795478cd06a09b4821102375a0f0ad677b7327")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "b9f9b1b55f038c9178a58e1a89dd6798c0372fba")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/b9f9b1b55f038c9178a58e1a89dd6798c0372fba.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "f2120c25c5fb56ccacd2d97e3fdd7c3203a5186138b5ad95d4f9bf5e76c7e1ae")
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "98bcdc22433cd8f9ffbde3640a32b5721fb6247b")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "https://github.com/phosphor-works/phosphor-shell-libs/archive/98bcdc22433cd8f9ffbde3640a32b5721fb6247b.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "746fa50536eef6112b2a0640e9dca2a7ea2271ea5d17a457930f2ffd63355547")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "d88198bd71be84ca2711d9cf711db058bc2864c8")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "https://github.com/phosphor-works/phosphor-shell-libs/archive/d88198bd71be84ca2711d9cf711db058bc2864c8.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "01aab2870cfdfe5ebc81154c1e294f8f45938e412c3f33788d230d53b678a5e9")
 
 # CPM.cmake, the same release that phosphor-libs pins. Thus the module of phosphor-libs uses this
 # copy.
