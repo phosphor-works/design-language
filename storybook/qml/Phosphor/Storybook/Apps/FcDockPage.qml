@@ -125,7 +125,7 @@ Column {
             width: parent.width
 
             Repeater {
-                model: [["Name below the pointer", true], ["Dot for an app that runs", true], ["Number of new items", true], ["Move when an app needs you", true], ["Lines between the groups", true]]
+                model: [["Name below the pointer", true], ["Dot for an app that runs", true], ["Pill for the app with the focus", true], ["Move when an app needs you", true], ["Lines between the groups", true]]
 
                 SettingRow {
                     required property var modelData
@@ -136,6 +136,20 @@ Column {
                         checked: parent.parent.modelData[1]
                         Accessible.name: parent.parent.modelData[0]
                     }
+                }
+            }
+
+            // The badge and its number are one setting, because the number needs the badge.
+            SettingRow {
+                text: "New items"
+
+                Segmented {
+                    label: "New items"
+                    options: ["Off", "Badge", "Number"].map(name => ({
+                                "value": name,
+                                "text": name
+                            }))
+                    value: "Number"
                 }
             }
         }

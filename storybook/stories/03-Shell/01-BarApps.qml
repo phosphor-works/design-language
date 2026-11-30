@@ -174,4 +174,22 @@ Story {
             appDots: false
         }
     }
+
+    Variant {
+        name: "A setting: no pill for the app with the focus. Its dot keeps the accent color."
+
+        BarStrip {
+            apps: story.apps
+            appFocusPill: false
+        }
+    }
+
+    Variant {
+        name: "A setting: no badge for an app that needs the user"
+
+        BarStrip {
+            apps: story.apps
+            appBadges: false
+        }
+    }
 }
