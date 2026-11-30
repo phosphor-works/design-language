@@ -17,6 +17,26 @@ Story {
     }
 
     Variant {
+        name: "The same question before the editor goes to a different screen"
+
+        EditorScene {
+            dirty: true
+            confirm: true
+            next: "the editor goes to DP-2"
+        }
+    }
+
+    Variant {
+        name: "The same question before the editor opens a different layout"
+
+        EditorScene {
+            dirty: true
+            confirm: true
+            next: "the editor opens Columns"
+        }
+    }
+
+    Variant {
         name: "A save with the shortcut keeps the editor open, and a message shows the result"
 
         EditorScene {
