@@ -69,6 +69,7 @@ design_add_phosphor_libs(phosphor-libs
     phosphor-wayland
     phosphor-layer
     phosphor-animation
+    phosphor-audio
 )
 design_add_phosphor_libs(phosphor-shell-libs
     phosphor-theme
