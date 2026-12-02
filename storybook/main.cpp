@@ -16,8 +16,13 @@
 #include <QQmlError>
 #include <QQuickStyle>
 #include <QQuickView>
+#include <QTemporaryDir>
 #include <QTextStream>
 #include <QTimer>
+
+#ifdef STORYBOOK_HAVE_PHOSPHOR
+#include <PhosphorTheme/AppearanceStore.h>
+#endif
 
 using PhosphorStorybook::Session;
 
@@ -73,6 +78,12 @@ int main(int argc, char* argv[])
     QGuiApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("phosphor-works"));
     QCoreApplication::setApplicationName(QStringLiteral("phosphor-storybook"));
+#ifdef STORYBOOK_HAVE_PHOSPHOR
+    // The shipped widgets read the appearance settings of the shell. The storybook keeps them in a
+    // directory of its own, which it removes at exit, so a story never changes the settings of the user.
+    const QTemporaryDir appearanceDir;
+    PhosphorTheme::AppearanceStore::setSingletonPath(appearanceDir.filePath(QStringLiteral("appearance.json")));
+#endif
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Shows every Phosphor component in each of its states"));
