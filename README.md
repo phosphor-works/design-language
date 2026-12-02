@@ -74,6 +74,11 @@ The first command prints the id of each story. The second command renders one st
 A change to a token, a component or the style is a pull request in phosphor-components. A second pull request here
 moves the pin in `cmake/DesignDependencies.cmake` and changes the stories.
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) tells how to propose a change, which licenses apply, and how to sign off your
+commits.
+
 ## License
 
 LGPL-2.1-or-later. See `COPYING.LESSER`.
