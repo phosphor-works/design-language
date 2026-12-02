@@ -70,7 +70,6 @@ Story {
             from: 0
             to: 100
             value: 60
-            suffix: "%"
         }
     }
 
