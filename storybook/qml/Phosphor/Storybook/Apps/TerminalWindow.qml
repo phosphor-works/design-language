@@ -61,17 +61,17 @@ WindowFrame {
     readonly property var commands: [
         {
             "text": "New tab",
-            "icon": "plus",
+            "icon": "tabNew",
             "keys": ["Ctrl", "Shift", "T"]
         },
         {
             "text": "Split to the right",
-            "icon": "splitRight",
+            "icon": "paneRight",
             "keys": ["Ctrl", "Shift", "D"]
         },
         {
             "text": "Split down",
-            "icon": "splitDown",
+            "icon": "paneDown",
             "keys": ["Ctrl", "Shift", "E"]
         },
         {
@@ -85,17 +85,17 @@ WindowFrame {
         },
         {
             "text": "Open the settings file",
-            "icon": "tune",
+            "icon": "file",
             "keys": ["Ctrl", "Shift", ","]
         },
         {
             "text": "Deploy to staging",
-            "icon": "send",
+            "icon": "script",
             "detail": "Script"
         },
         {
             "text": "Split with the same width",
-            "icon": "scrolling"
+            "icon": "equalize"
         }
     ]
 
