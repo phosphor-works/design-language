@@ -71,6 +71,14 @@ design_add_phosphor_libs(phosphor-libs
     phosphor-animation
     phosphor-audio
 )
+# The phosphor-shell-libs libraries install their QML packages with a helper of the repository root,
+# which this build does not add.
+if(NOT EXISTS "${phosphor-shell-libs_SOURCE_DIR}/cmake/PhosphorShellLibsQml.cmake")
+    message(FATAL_ERROR
+        "${phosphor-shell-libs_SOURCE_DIR}/cmake/PhosphorShellLibsQml.cmake not found. This phosphor-shell-libs tree "
+        "is older than the commit that cmake/DesignDependencies.cmake pins.")
+endif()
+include("${phosphor-shell-libs_SOURCE_DIR}/cmake/PhosphorShellLibsQml.cmake")
 design_add_phosphor_libs(phosphor-shell-libs
     phosphor-theme
     phosphor-shell-widgets

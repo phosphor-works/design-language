@@ -12,6 +12,18 @@ import Phosphor.Design
 // `Session` comes from the host. It stays during a reload. No object in this file stays.
 Rectangle {
     id: window
+    // The logos of the apps that the stories show. Phosphor.Design holds only the logo of the suite, and each app
+    // registers its own.
+    Component.onCompleted: {
+        Icons.register("facet", {
+            "box": [240, 240, 544],
+            "d": "M554.7 408.9L615.1 469.3L615.1 554.7L554.7 615.1L469.3 615.1L408.9 554.7L408.9 469.3L469.3 408.9ZM469.3 392.2L512 250.5L554.7 392.2ZM566.5 397.1L696.9 327.1L626.9 457.5ZM631.8 469.3L773.5 512L631.8 554.7ZM626.9 566.5L696.9 696.9L566.5 626.9ZM554.7 631.8L512 773.5L469.3 631.8ZM457.5 626.9L327.1 696.9L397.1 566.5ZM392.2 554.7L250.5 512L392.2 469.3ZM397.1 457.5L327.1 327.1L457.5 397.1Z"
+        });
+        Icons.register("afterglow", {
+            "box": [222, 222, 580],
+            "d": "M512 230C484 410 394 650 286 794C336 614 424 374 512 230ZM512 230C600 374 688 614 738 794C630 650 540 410 512 230ZM298 486C340 564 416 600 492 604C478 620 466 628 450 626C372 616 312 566 298 486ZM532 604C608 600 684 564 726 486C712 566 652 616 574 626C558 628 546 620 532 604Z"
+        });
+    }
 
     property string filter: ""
     readonly property var current: Session.stories.find(story => story.id === Session.story) ?? null
